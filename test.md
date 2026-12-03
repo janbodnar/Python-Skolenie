@@ -112,6 +112,19 @@ print(len(random_vals))
 
 print(list(range(1, 101)))
 
+# --------------------------------------
+
+
+# calculate the sum of sequence 100, 120, 140, ... 1000
+
+total = 0
+
+for val in range(100, 1020, 20):
+    total += val
+print(total)
+
+
+print(list(range(100, 1020, 20)))
 ```
 
 
