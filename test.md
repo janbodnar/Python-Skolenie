@@ -1,5 +1,67 @@
 # Examples
 
+## Opakovanie
+
+# print 'John Doe is 45 years old gardener' with fstring
+name = "John Doe"
+age = 45
+occupation = "gardener"
+
+# generate a random integer in range -5, 5
+# using conditionals, print positive value, zero, negative value
+
+# cut the message into words and count them
+msg = 'there is an old falcon in the sky'
+
+# transform the values into integers, create vals2 list
+vals = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
+
+# generate a list of 100 random values in range 1..100
+import random
+...
+
+# calculate the sum of sequence 100, 120, 140, ... 1000
+...
+
+# calculate the sum of integers
+data = '1,2,3,4,5,6,7,8,9,10'
+
+# filter out all strings
+# filter out all numbers
+items = ['sky', 2, 3, 4.5, 'blue', True, None, 3, [1, 2, 3]]
+
+# transform the words into uppercase
+# filter out words starting with c
+# filter out words starting with w or c
+words = ['sky', 'blue', 'coin', 'tower', 'cup', 'war', 'water', 'cotton', 'grow']
+
+
+# calculate the sum of integers
+data2 = '1,2,3;4,5,6;7,8,9;10'
+...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ## sorted/reversed
 
