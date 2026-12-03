@@ -1,5 +1,20 @@
 # Examples
 
+
+
+## filter fun with lambda
+
+```python
+vals = [1, -2, 3, 4, 0, -2, 3, 9, -1]
+
+negs = list(filter(lambda e: e < 0 , vals))
+print(negs)
+
+posit = list(filter(lambda e: e > 0, vals))
+print(posit)
+```
+
+
 ## filter fun
 
 ```python
