@@ -1,6 +1,20 @@
 # Examples
 
 
+## readlines function
+
+```python
+filename = 'words.txt'
+
+with open(filename, 'r') as fd:
+    
+    lines = fd.readlines()
+    lines_cleaned = list(map(lambda line: line.strip(), lines))
+
+    print(lines_cleaned)
+```
+
+
 ## map function
 
 ```python
