@@ -1,5 +1,17 @@
 # Examples
 
+## appending mode
+
+```python
+filename = 'words2.txt'
+
+with open(filename, 'a') as fd:
+
+    fd.write('atom\n')
+    fd.write('film\n')
+    fd.write('forest\n')
+```
+
 
 ## writelines
 
