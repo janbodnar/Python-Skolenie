@@ -34,6 +34,7 @@ items = ['sky', 2, 3, 4.5, 'blue', True, None, 3, [1, 2, 3]]
 # transform the words into uppercase
 # filter out words starting with c
 # filter out words starting with w or c
+# print first, second, last, last but one element
 words = ['sky', 'blue', 'coin', 'tower', 'cup', 'war', 'water', 'cotton', 'grow']
 
 
@@ -41,8 +42,6 @@ words = ['sky', 'blue', 'coin', 'tower', 'cup', 'war', 'water', 'cotton', 'grow'
 data2 = '1,2,3;4,5,6;7,8,9;10'
 ...
 ```
-
-
 
 
 
