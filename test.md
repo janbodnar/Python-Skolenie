@@ -141,6 +141,33 @@ for val in vals:
 print(total)
 
 print(sum(int(val) for val in vals))
+
+
+# ----------------------------------------------
+# filter out all strings
+# filter out all numbers
+items = ['sky', 2, 3, 4.5, 'blue', True, None, 3, [1, 2, 3]]
+
+strings = []
+integers = []
+numbers = []
+
+for item in items:
+
+    if type(item) == str:
+        strings.append(item)
+
+    elif type(item) == int:
+        integers.append(item)
+
+for item in items:
+
+    if type(item) == int or type(item) == float:
+        numbers.append(item)
+
+print(strings)
+print(integers)
+print(numbers)
 ```
 
 
