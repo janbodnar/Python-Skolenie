@@ -69,6 +69,17 @@ elif r < 0:
     print('negative value')
 else:
     print('zero value')
+
+
+# --------------------------------------
+
+# cut the message into words and count them
+msg = 'there is an old falcon in the sky'
+
+words = msg.split()
+print(words)
+print(len(words))
+
 ```
 
 
