@@ -125,6 +125,22 @@ print(total)
 
 
 print(list(range(100, 1020, 20)))
+
+# --------------------------------------
+
+# calculate the sum of integers
+data = '1,2,3,4,5,6,7,8,9,10'
+
+vals = data.split(',')
+print(vals)
+
+total = 0
+for val in vals:
+    total += int(val)
+
+print(total)
+
+print(sum(int(val) for val in vals))
 ```
 
 
