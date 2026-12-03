@@ -1,5 +1,25 @@
 # Examples
 
+
+## Slicing
+
+```python
+names = ["Anna", "Ben", "Cleo", "Dan", "Eva"]
+
+print(names[1:3])
+print(names[0:2])
+print(names[2:5])
+
+
+print(names[:2])
+print(names[2:])
+print(names[:])
+```
+
+
+
+
+
 ## Opakovanie
 
 ```python
