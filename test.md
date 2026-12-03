@@ -6,6 +6,7 @@
 ```python
 # print 11 using indexing operation
 vals = (1, 2, 3, (4, 5, 6, (7, 8, 9, (10, 11, 12))))
+print(vals[3][3][3][1])
 ```
 
 ## del keyword
