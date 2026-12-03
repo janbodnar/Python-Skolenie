@@ -1,6 +1,19 @@
 # Examples
 
 
+## writelines
+
+```python
+words = ['sky\n', 'water\n', 'small\n', 'tower\n']
+
+filename = 'words4.txt'
+
+with open(filename, 'w') as fd:
+
+    fd.writelines(words)
+```
+
+
 ## readlines function
 
 ```python
