@@ -192,6 +192,20 @@ for word in words:
     # if word.startswith('c') or word.startswith('w'):
     if word.startswith(('c', 'w')):
         print(word)
+
+# ----------------------------------------
+
+# calculate the sum of integers
+data2 = '1,2,3;4,5,6;7,8,9;10'
+
+data4 = data2.replace(';', ',')
+print(data4)
+
+vals = data4.split(',')
+print(vals)
+
+print(sum(int(val) for val in vals))
+
 ```
 
 
