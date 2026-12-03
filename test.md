@@ -80,6 +80,21 @@ words = msg.split()
 print(words)
 print(len(words))
 
+# --------------------------------------
+
+# transform the values into integers, create vals2 list
+vals = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
+vals2 = []
+
+for val in vals:
+    vals2.append(int(val))
+
+print(vals)
+print(vals2)
+
+vals3 = tuple(map(int, vals))
+print(vals3)
+
 ```
 
 
