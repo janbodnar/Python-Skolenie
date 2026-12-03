@@ -1,6 +1,18 @@
 # Examples
 
 
+# del keyword
+
+```python
+# delete.py
+
+numbers = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+del numbers[2:7:2]
+print(numbers)
+```
+
+
 ## Slicing
 
 ```python
@@ -15,9 +27,6 @@ print(names[:2])
 print(names[2:])
 print(names[:])
 ```
-
-
-
 
 
 ## Opakovanie
