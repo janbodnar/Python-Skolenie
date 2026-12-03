@@ -1,6 +1,22 @@
 # Examples
 
 
+## map function
+
+```python
+vals = [1, -2, 3, 4, 0, -2, 3, 9, -1]
+
+vals_doubled = list(map(lambda e: 2*e, vals))
+
+print(vals)
+print(vals_doubled)
+
+words = ['sky', 'atom', 'car', 'war', 'blue', 'small', 'water']
+
+words_uppered = list(map(lambda word: word.upper(), words))
+print(words_uppered)
+```
+
 
 ## filter fun with lambda
 
