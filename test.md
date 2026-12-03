@@ -2,6 +2,7 @@
 
 ## Opakovanie
 
+```
 # print 'John Doe is 45 years old gardener' with fstring
 name = "John Doe"
 age = 45
