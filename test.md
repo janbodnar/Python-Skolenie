@@ -2,7 +2,7 @@
 
 ## Opakovanie
 
-```
+```python
 # print 'John Doe is 45 years old gardener' with fstring
 name = "John Doe"
 age = 45
@@ -40,9 +40,7 @@ words = ['sky', 'blue', 'coin', 'tower', 'cup', 'war', 'water', 'cotton', 'grow'
 # calculate the sum of integers
 data2 = '1,2,3;4,5,6;7,8,9;10'
 ...
-
-
-
+```
 
 
 
