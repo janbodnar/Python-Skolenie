@@ -1,5 +1,26 @@
 # Examples
 
+## def keyword
+
+```python
+def cel_to_fahr(c):
+    return c * 9/5 + 32
+
+f1 = cel_to_fahr(100)
+f2 = cel_to_fahr(0)
+f3 = cel_to_fahr(30)
+
+print(f1, f2, f3)
+
+
+print(cel_to_fahr(100))
+print(cel_to_fahr(0))
+print(cel_to_fahr(30))
+
+
+# print(sum(int(val) for val in '1,2;3,4,5'.replace(';', ',').split(',')))
+```
+
 
 ## indexing
 
