@@ -168,6 +168,30 @@ for item in items:
 print(strings)
 print(integers)
 print(numbers)
+
+
+
+# ----------------------------------------
+# transform the words into uppercase
+# filter out words starting with c
+# filter out words starting with w or c
+words = ['sky', 'blue', 'coin', 'tower', 'cup', 'war', 'water', 'cotton', 'grow']
+
+for word in words:
+    print(word.upper())
+
+print('-----------------------------')
+
+for word in words:
+    if word.startswith('c'):
+        print(word)
+
+print('-----------------------------')
+
+for word in words:
+    # if word.startswith('c') or word.startswith('w'):
+    if word.startswith(('c', 'w')):
+        print(word)
 ```
 
 
