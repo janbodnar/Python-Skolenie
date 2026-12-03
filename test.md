@@ -53,6 +53,22 @@ occupation = "gardener"
 print(name + ' is ' + str(age) + ' years old ' + occupation)
 
 print(f'{name} is {age} years old {occupation}')
+
+
+# -------------------------------------
+
+import random
+
+r = random.randint(-5, 5)
+
+print(r)
+
+if r > 0:
+    print('positive value')
+elif r < 0:
+    print('negative value')
+else:
+    print('zero value')
 ```
 
 
