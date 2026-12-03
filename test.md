@@ -25,6 +25,17 @@ with open(filename, 'w') as fd:
     fd.writelines(words)
 ```
 
+## reading with for loop
+
+```python
+filename = 'words.txt'
+
+with open(filename, 'w') as fd:
+
+    for line in fd:
+        print(line.rstrip())
+```
+
 
 ## readlines function
 
