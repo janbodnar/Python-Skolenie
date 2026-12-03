@@ -14,6 +14,17 @@ posit = list(filter(lambda e: e > 0, vals))
 print(posit)
 ```
 
+```python
+words = ['sky', 'atom', 'car', 'war', 'blue', 'small', 'water']
+
+words_w = list(filter(lambda word: word.startswith('w'), words))
+print(words_w)
+
+words_size_3 = list(filter(lambda word: len(word) == 3, words))
+print(words_size_3)
+```
+
+
 
 ## filter fun
 
