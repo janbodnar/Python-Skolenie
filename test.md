@@ -95,6 +95,23 @@ print(vals2)
 vals3 = tuple(map(int, vals))
 print(vals3)
 
+# --------------------------------------
+
+# generate a list of 100 random values in range 1..100
+import random
+
+random_vals = []
+
+for _ in range(1, 101):
+    r = random.randint(1, 100)
+    random_vals.append(r)
+
+print(random_vals)
+print(len(random_vals))
+
+
+print(list(range(1, 101)))
+
 ```
 
 
