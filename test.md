@@ -1,5 +1,27 @@
 # Examples
 
+## filter fun
+
+```python
+def is_negative(e):
+    return e < 0
+
+def is_positive(e):
+    return e > 0
+
+vals = [1, -2, 3, 4, 0, -2, 3, 9, -1]
+
+negs = list(filter(is_negative, vals))
+print(negs)
+
+posit = list(filter(is_positive, vals))
+print(posit)
+```
+
+
+
+
+
 ## def keyword
 
 ```python
