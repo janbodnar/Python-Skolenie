@@ -44,6 +44,17 @@ data2 = '1,2,3;4,5,6;7,8,9;10'
 ```
 
 
+```python
+# print 'John Doe is 45 years old gardener' with fstring
+name = "John Doe"
+age = 45
+occupation = "gardener"
+
+print(name + ' is ' + str(age) + ' years old ' + occupation)
+
+print(f'{name} is {age} years old {occupation}')
+```
+
 
 
 
