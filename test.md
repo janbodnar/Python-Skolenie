@@ -142,6 +142,26 @@ for word in words8:
 for word in words8:
     if word == word[::-1]:
         print(word,  'is a palindrome')
+
+# -------------------------------------------------
+
+# zapis tieto slova do suboru words.txt do jedneho stlpca
+# nacitaj tieto slova zo suboru spat do zoznamu
+words4 = ['small', 'rock', 'nice', 'raw', 'atom', 'car', 'cup', 'cloud', 'water']
+
+filename = 'words.txt'
+
+with open(filename, 'w') as fd:
+    for word in words4:
+        fd.write(f'{word}\n')
+
+
+with open(filename, 'r') as fd:
+    lines = fd.readlines()
+    lines_cleaned = list(map(lambda line: line.strip(), lines))
+
+    print(lines_cleaned)
+
 ```
 
 
