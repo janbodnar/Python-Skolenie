@@ -1,5 +1,36 @@
 # Examples
 
+## Classes
+
+```python
+class Dog:
+
+    def __init__(self, name, age):
+
+        self.name = name
+        self.age = age
+
+class Cat:
+
+    def __init__(self, name, age):
+
+        self.name = name
+        self.age = age
+
+missy = Cat('Missy', 3)
+lucky = Cat('Lucky', 4)
+
+print(missy.name, missy.age)
+print(lucky.name, lucky.age)
+
+
+rex = Dog('Rex', 6)
+lajka = Dog('Lajka', 8)
+
+print(rex.name, rex.age)
+print(lajka.name, lajka.age)
+```
+
 
 
 ```python
