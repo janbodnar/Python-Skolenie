@@ -1,5 +1,45 @@
 # Examples
 
+## Methods
+
+```python
+import math
+
+class Circle:
+
+    def __init__(self, radius=1):
+        self.radius = radius
+
+    def area(self):
+        return self.radius * self.radius * math.pi
+
+    def perimeter(self):
+        return 2 * math.pi * self.radius
+
+    def set_radius(self, radius):
+        self.radius = radius
+
+    def get_radius(self):
+        return self.radius
+
+
+c = Circle(10)
+print(c.area())
+print(c.perimeter())
+
+c.set_radius(5)
+print(c.get_radius())
+print(c.area())
+print(c.perimeter())
+
+c.set_radius(25)
+print(c.get_radius())
+print(c.perimeter())
+print(c.area())
+```
+
+
+
 ## Classes
 
 ```python
