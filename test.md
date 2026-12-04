@@ -126,6 +126,22 @@ print(words_3l_s)
 
 words_upper = list(map(lambda word: word.upper(), words3))
 print(words_upper)
+
+# --------------------------------------------
+
+# check whether each word is a palindrome
+# A palindrome is a word, number, phrase or sequence 
+# that reads the same forwards and backwards.
+words8 = ['level', 'sky', 'radar', 'water', 'noon']
+
+for word in words8:
+    reversed_word = ''.join(list(reversed(word)))
+    if reversed_word == word:
+        print(word,  'is a palindrome')
+
+for word in words8:
+    if word == word[::-1]:
+        print(word,  'is a palindrome')
 ```
 
 
