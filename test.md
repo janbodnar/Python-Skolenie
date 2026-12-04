@@ -3,6 +3,21 @@
 ## Python main guard
 
 ```python
+"""
+these are my custom utility functions
+"""
+
+def cube(e):
+    """cubes a value"""
+    return e * e * e
+
+
+def twice(e):
+    return 2 * e
+```
+
+
+```python
 import utils
 
 
