@@ -1,5 +1,285 @@
 # Examples
 
+
+## Arkanoid
+
+```python
+import math
+import random
+import tkinter as tk
+
+W, H = 640, 520
+PAD_W, PAD_H = 90, 12
+PAD_Y = H - 40
+BALL_R = 7
+BR, BC = 6, 10                 # brick rows / cols
+BRICK_W = W // BC
+BRICK_H = 22
+TOP = 50
+COLORS = ["#e33", "#e83", "#ee3", "#3c3", "#39e", "#a5e"]
+FPS = 16                       # ms per frame
+
+
+class Arkanoid:
+    def __init__(self, root):
+        self.root = root
+        root.title("Arkanoid")
+        root.resizable(False, False)
+        self.canvas = tk.Canvas(root, width=W, height=H, bg="#101020")
+        self.canvas.pack()
+        self.canvas.bind("<Motion>", self.on_mouse)
+        root.bind("<Left>", lambda e: self.key(-1, True))
+        root.bind("<Right>", lambda e: self.key(1, True))
+        root.bind("<KeyRelease-Left>", lambda e: self.key(-1, False))
+        root.bind("<KeyRelease-Right>", lambda e: self.key(1, False))
+        root.bind("<space>", self.on_space)
+        root.bind("<Return>", self.on_space)
+        self.held = set()
+        self.new_game()
+        self.loop()
+
+    def new_game(self):
+        self.score = 0
+        self.lives = 3
+        self.level = 1
+        self.state = "ready"   # ready, play, over, won
+        self.speed = 5.0
+        self.build_bricks()
+        self.reset_ball()
+
+    def build_bricks(self):
+        self.bricks = [(c, r) for r in range(BR) for c in range(BC)]
+
+    def reset_ball(self):
+        self.px = W / 2
+        self.bx, self.by = self.px, PAD_Y - BALL_R - 1
+        a = math.radians(random.choice([-60, -45, 45, 60]))
+        self.vx, self.vy = self.speed * math.sin(a), -self.speed * math.cos(a)
+        self.state = "ready" if self.state not in ("over",) else self.state
+
+    def on_mouse(self, e):
+        self.px = min(max(e.x, PAD_W / 2), W - PAD_W / 2)
+
+    def key(self, d, down):
+        (self.held.add if down else self.held.discard)(d)
+
+    def on_space(self, e):
+        if self.state == "ready":
+            self.state = "play"
+        elif self.state in ("over", "won"):
+            self.new_game()
+
+    def loop(self):
+        self.update()
+        self.draw()
+        self.root.after(FPS, self.loop)
+
+    def update(self):
+        for d in self.held:
+            self.px = min(max(self.px + d * 8, PAD_W / 2), W - PAD_W / 2)
+        if self.state == "ready":
+            self.bx, self.by = self.px, PAD_Y - BALL_R - 1
+            return
+        if self.state != "play":
+            return
+
+        self.bx += self.vx
+        self.by += self.vy
+        # walls
+        if self.bx < BALL_R:
+            self.bx, self.vx = BALL_R, abs(self.vx)
+        elif self.bx > W - BALL_R:
+            self.bx, self.vx = W - BALL_R, -abs(self.vx)
+        if self.by < BALL_R:
+            self.by, self.vy = BALL_R, abs(self.vy)
+        # paddle
+        if (self.vy > 0 and PAD_Y - BALL_R <= self.by <= PAD_Y + PAD_H
+                and abs(self.bx - self.px) <= PAD_W / 2 + BALL_R):
+            off = (self.bx - self.px) / (PAD_W / 2)       # -1..1
+            a = off * math.radians(65)
+            self.vx, self.vy = self.speed * math.sin(a), -self.speed * math.cos(a)
+            self.by = PAD_Y - BALL_R
+        # bricks
+        for b in self.bricks:
+            c, r = b
+            x0, y0 = c * BRICK_W, TOP + r * BRICK_H
+            nx = min(max(self.bx, x0), x0 + BRICK_W)
+            ny = min(max(self.by, y0), y0 + BRICK_H)
+            if (self.bx - nx) ** 2 + (self.by - ny) ** 2 <= BALL_R ** 2:
+                self.bricks.remove(b)
+                self.score += 10 * (BR - r)
+                # bounce on the axis of least penetration
+                if abs(self.bx - nx) > abs(self.by - ny):
+                    self.vx = -self.vx
+                else:
+                    self.vy = -self.vy
+                break
+        if not self.bricks:
+            self.level += 1
+            self.speed = min(9, self.speed + 0.7)
+            self.build_bricks()
+            self.reset_ball()
+            self.state = "ready"
+        # lost ball
+        if self.by > H + BALL_R:
+            self.lives -= 1
+            if self.lives <= 0:
+                self.state = "over"
+            else:
+                self.state = "ready"
+                self.reset_ball()
+
+    def draw(self):
+        c = self.canvas
+        c.delete("all")
+        for col, r in self.bricks:
+            x0, y0 = col * BRICK_W, TOP + r * BRICK_H
+            c.create_rectangle(x0 + 1, y0 + 1, x0 + BRICK_W - 1, y0 + BRICK_H - 1,
+                               fill=COLORS[r % len(COLORS)], outline="")
+        c.create_rectangle(self.px - PAD_W / 2, PAD_Y, self.px + PAD_W / 2, PAD_Y + PAD_H,
+                           fill="#ddd", outline="")
+        c.create_oval(self.bx - BALL_R, self.by - BALL_R, self.bx + BALL_R, self.by + BALL_R,
+                      fill="white", outline="")
+        c.create_text(10, 10, anchor="nw", fill="white", font=("Consolas", 13),
+                      text=f"Score: {self.score}   Lives: {self.lives}   Level: {self.level}")
+        msg = {"ready": "Move: mouse or ←/→\nSpace to launch",
+               "over": f"GAME OVER  ({self.score})\nSpace to restart"}.get(self.state)
+        if msg:
+            c.create_text(W / 2, H / 2 + 40, fill="white", justify="center",
+                          font=("Consolas", 18, "bold"), text=msg)
+
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    Arkanoid(root)
+    root.mainloop()
+```
+
+
+
+
+
+## Snake
+
+
+```python
+import random
+import tkinter as tk
+
+CELL = 20
+COLS, ROWS = 30, 24
+DELAY = 110  # ms per step at start
+
+
+class Snake:
+    def __init__(self, root):
+        self.root = root
+        root.title("Snake")
+        root.resizable(False, False)
+        self.canvas = tk.Canvas(root, width=COLS * CELL, height=ROWS * CELL, bg="#111")
+        self.canvas.pack()
+        self.best = 0
+        root.bind("<Key>", self.on_key)
+        self.reset()
+
+    def reset(self):
+        cx, cy = COLS // 2, ROWS // 2
+        self.snake = [(cx, cy), (cx - 1, cy), (cx - 2, cy)]
+        self.dir = (1, 0)
+        self.next_dir = self.dir
+        self.score = 0
+        self.delay = DELAY
+        self.over = False
+        self.paused = False
+        self.place_food()
+        self.draw()
+        self.root.after(self.delay, self.step)
+
+    def place_food(self):
+        free = [(x, y) for x in range(COLS) for y in range(ROWS) if (x, y) not in self.snake]
+        self.food = random.choice(free)
+
+    def on_key(self, e):
+        k = e.keysym
+        dirs = {"Up": (0, -1), "Down": (0, 1), "Left": (-1, 0), "Right": (1, 0),
+                "w": (0, -1), "s": (0, 1), "a": (-1, 0), "d": (1, 0)}
+        if k in dirs:
+            d = dirs[k]
+            if (d[0] + self.dir[0], d[1] + self.dir[1]) != (0, 0):  # no reversing
+                self.next_dir = d
+        elif k == "space" and not self.over:
+            self.paused = not self.paused
+            self.draw()
+        elif k in ("Return", "r") and self.over:
+            self.reset()
+
+    def step(self):
+        if self.over:
+            return
+        if not self.paused:
+            self.dir = self.next_dir
+            hx, hy = self.snake[0]
+            head = (hx + self.dir[0], hy + self.dir[1])
+            if (not 0 <= head[0] < COLS or not 0 <= head[1] < ROWS
+                    or head in self.snake[:-1]):
+                self.over = True
+                self.best = max(self.best, self.score)
+                self.draw()
+                return
+            self.snake.insert(0, head)
+            if head == self.food:
+                self.score += 10
+                self.delay = max(50, self.delay - 2)
+                if len(self.snake) == COLS * ROWS:
+                    self.over = True
+                    self.draw()
+                    return
+                self.place_food()
+            else:
+                self.snake.pop()
+            self.draw()
+        self.root.after(self.delay, self.step)
+
+    def draw(self):
+        c = self.canvas
+        c.delete("all")
+        fx, fy = self.food
+        c.create_oval(fx * CELL + 2, fy * CELL + 2, (fx + 1) * CELL - 2, (fy + 1) * CELL - 2,
+                      fill="#e33", outline="")
+        for i, (x, y) in enumerate(self.snake):
+            c.create_rectangle(x * CELL + 1, y * CELL + 1, (x + 1) * CELL - 1, (y + 1) * CELL - 1,
+                               fill="#6f6" if i == 0 else "#3a3", outline="")
+        c.create_text(8, 8, anchor="nw", fill="white", font=("Consolas", 12),
+                      text=f"Score: {self.score}   Best: {self.best}")
+        if self.over:
+            c.create_text(COLS * CELL // 2, ROWS * CELL // 2, fill="white", justify="center",
+                          font=("Consolas", 22, "bold"),
+                          text="GAME OVER\nEnter / R to restart")
+        elif self.paused:
+            c.create_text(COLS * CELL // 2, ROWS * CELL // 2, fill="white",
+                          font=("Consolas", 22, "bold"), text="PAUSED")
+
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    Snake(root)
+    root.mainloop()
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## Rectangle & Circle
 
 ```python
