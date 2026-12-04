@@ -1,6 +1,31 @@
 # Examples
 
 
+```python
+from faker import Faker
+
+faker = Faker()
+filename = 'users.csv'
+
+with open(filename, 'w') as fd:
+
+    headers = 'id,first_name,last_name,job,city\n'
+
+    fd.write(headers)
+
+    for idx in range(1, 100_001):
+
+        first_name = faker.first_name()
+        last_name = faker.last_name()
+        job = faker.job()
+        city = faker.city()
+
+        row = f'{idx},{first_name},{last_name},"{job}",{city}\n'
+
+        fd.write(row)
+```
+
+
 ## Arkanoid
 
 ```python
