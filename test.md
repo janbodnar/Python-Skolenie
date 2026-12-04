@@ -1,5 +1,39 @@
 # Examples
 
+## sys arguments
+
+```python
+import sys
+from faker import Faker
+
+faker = Faker()
+
+filename = sys.argv[1]
+n_of_users = int(sys.argv[2]) + 1
+
+with open(filename, 'w') as fd:
+
+    headers = 'id,first_name,last_name,job,city\n'
+
+    fd.write(headers)
+
+    for idx in range(1, n_of_users):
+
+        first_name = faker.first_name()
+        last_name = faker.last_name()
+        job = faker.job()
+        city = faker.city()
+        row = f'{idx};{first_name};{last_name};{job};{city}\n'
+
+        fd.write(row)
+
+
+print('users created')
+```
+
+
+
+
 ## Python main guard
 
 ```python
