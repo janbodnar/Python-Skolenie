@@ -90,6 +90,18 @@ print(words1)
 
 words1.sort(reverse=True)
 print(words1)
+
+# --------------------------------------------
+
+# select negative values that are even
+# select positive values that are odd
+vals = [1, -2, -3, 4, -5, 6, -7, 8, -9, 10, -4, -6]
+
+vals1 = list(filter(lambda val: val < 0 and val % 2 == 0, vals))
+print(vals1)
+
+vals2 = list(filter(lambda val: val > 0 and val % 2 == 1, vals))
+print(vals2)
 ```
 
 
