@@ -24,33 +24,6 @@ This chapter starts with modules that come with Python, then shows how to
 write your own modules. A complete small project is at the end, followed by  
 exercises. Packages are the topic of the next chapter, in `packages.md`.
 
-## How to use this chapter
-
-Every example in this chapter is complete. You can type or copy it, run it,  
-and compare your output with the output shown here.
-
-- A line **Save as `name.py`** tells you the file name. Create the file with  
-  exactly this name and content, in the folder named at the beginning of the  
-  section.
-- A block that starts with `$` shows a command you type in the terminal  
-  (without the `$`) and the output you should get.
-- Create one folder for the whole chapter, for example `modules_course`. The  
-  sections tell you which sub-folder to use, such as `lab` or `project`. Open  
-  the terminal **in that sub-folder** before you run a command. In Visual  
-  Studio Code, you can use *Terminal → New Terminal* and the `cd` command, for  
-  example `cd modules_course/lab`.
-- The command that starts Python depends on your system. This chapter writes  
-  `python`. If it does not work, try `python3` (Linux, macOS) or `py`  
-  (Windows).
-- Check your version with `python --version`. The examples need Python 3.10 or  
-  newer. Only the last section about lazy imports needs Python 3.15.
-
-Some of your outputs will differ in small details. File paths in error  
-messages (such as `/home/user/lab/main.py`) will show your own folders, and  
-the `sys.path` listing depends on your system. Everything else should match.
-
-<!-- cd lab -->
-
 ## Using a module from the standard library
 
 *Folder: `lab`*
