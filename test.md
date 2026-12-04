@@ -110,6 +110,22 @@ words2 = [' sky', 'time ', ' glow', 'small\n\n', '\tarchon', ' car\r', 'cup']
 
 cleaned_words = list(map(lambda word: word.strip(), words2))
 print(cleaned_words)
+
+# --------------------------------------------
+
+# filter words starting with 'w'
+# filter words having 3 chars and starting with 's'
+# transform words into uppercase and print them
+words3 = ['sky', 'blue', 'war', 'warm', 'north', 'car', 'sly', 'water', 'atom', 'yard']
+
+words_w = list(filter(lambda word: word.startswith('w'), words3))
+print(words_w)
+
+words_3l_s = list(filter(lambda word: word.startswith('s') and len(word) == 3, words3))
+print(words_3l_s)
+
+words_upper = list(map(lambda word: word.upper(), words3))
+print(words_upper)
 ```
 
 
