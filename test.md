@@ -74,6 +74,22 @@ for nested in data:
     total += sum(nested)
 
 print(total)
+
+# --------------------------------------------
+
+# print randomly three words from the list
+# sort words in ascending and descending orders
+import random
+words1 = ['sky', 'blue', 'war', 'warm', 'north', 'car', 'sly', 'water', 'atom', 'yard']
+
+three_random_words = random.sample(words1, 3)
+print(three_random_words)
+
+words1.sort()
+print(words1)
+
+words1.sort(reverse=True)
+print(words1)
 ```
 
 
