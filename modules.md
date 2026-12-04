@@ -926,14 +926,14 @@ section.
 
 ### Circular imports
 
-When module `a` imports module `b` and `b` imports `a`, one of them is only  
-partly loaded at the time of the import. You can see it in a tiny experiment.  
-Create a new folder `circular` with two files.
+When module `alpha` imports module `beta` and `beta` imports `alpha`, one of  
+them is only partly loaded at the time of the import. You can see it in a tiny  
+experiment. Create a new folder `circular` with two files.
 
-Save as `a.py`:
+Save as `alpha.py`:
 
 ```python
-from b import func_b
+from beta import func_b
 
 
 def func_a():
@@ -943,10 +943,10 @@ def func_a():
 print(func_b())
 ```
 
-Save as `b.py`:
+Save as `beta.py`:
 
 ```python
-from a import func_a
+from alpha import func_a
 
 
 def func_b():
@@ -954,24 +954,64 @@ def func_b():
 ```
 
 ```text
-$ python a.py
+$ python alpha.py
 Traceback (most recent call last):
-  File "/home/user/circular/a.py", line 1, in <module>
-    from b import func_b
-  File "/home/user/circular/b.py", line 1, in <module>
-    from a import func_a
-  File "/home/user/circular/a.py", line 1, in <module>
-    from b import func_b
-ImportError: cannot import name 'func_b' from 'b' (consider renaming '/home/user/circular/b.py' if it has the same name as a library you intended to import)
+  File "/home/user/circular/alpha.py", line 1, in <module>
+    from beta import func_b
+  File "/home/user/circular/beta.py", line 1, in <module>
+    from alpha import func_a
+  File "/home/user/circular/alpha.py", line 1, in <module>
+    from beta import func_b
+ImportError: cannot import name 'func_b' from 'beta' (consider renaming '/home/user/circular/beta.py' if it has the same name as a library you intended to import)
 ```
 
-The traceback shows the loop: `a.py` imports `b.py`, which imports `a.py`  
-again, and the name `func_b` does not exist yet, because `b.py` has not  
-finished loading. Depending on the Python version, the last line may instead  
-say `partially initialized module 'b' (most likely due to a circular import)`;  
-both messages describe the same problem. The fix is to move the shared code to  
-a third module that both of them import, or to rethink which module depends on  
-which. A good design has dependencies that go in one direction only.
+The traceback shows the loop: `alpha.py` imports `beta.py`, which imports  
+`alpha.py` again, and the name `func_b` does not exist yet, because `beta.py`  
+has not finished loading. Depending on the Python version, the last line may  
+instead say `partially initialized module 'beta' (most likely due to a  
+circular import)`; both messages describe the same problem.
+
+The fix is to move the shared code to a third module that both of them  
+import, so that the imports go in one direction only. Here, `func_a` is needed  
+by `beta`, so it moves to a new module.
+
+Save as `common.py`:
+
+```python
+def func_a():
+    return "a"
+```
+
+Change `beta.py` to import from `common`:
+
+Save as `beta.py` (replace the old content):
+
+```python
+from common import func_a
+
+
+def func_b():
+    return "b" + func_a()
+```
+
+Change `alpha.py`, which no longer defines `func_a`:
+
+Save as `alpha.py` (replace the old content):
+
+```python
+from beta import func_b
+
+print(func_b())
+```
+
+```text
+$ python alpha.py
+ba
+```
+
+Now `alpha` imports `beta`, and `beta` imports `common`. Nobody imports back,  
+so there is no loop. A good design has dependencies that go in one direction  
+only.
 
 <!-- cd receipt -->
 
