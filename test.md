@@ -54,6 +54,14 @@ print(nums)
 
 # --------------------------------------------
 
+# date string 'YYYYMMDD' -> print year, month, day by slicing
+date = '20261204'
+
+year = date[:4] 
+month = date[4:6]
+day = date[6:]
+
+print(year, month, day)
 
 ```
 
