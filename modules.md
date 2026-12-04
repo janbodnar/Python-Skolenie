@@ -21,8 +21,8 @@ Python code is organized in levels:
 - **Packages** are directories that contain modules.
 
 This chapter starts with modules that come with Python, then shows how to  
-write your own modules and packages. A complete small project is at the end,  
-followed by exercises.
+write your own modules. A complete small project is at the end, followed by  
+exercises. Packages are the topic of the next chapter, in `packages.md`.
 
 ## How to use this chapter
 
@@ -595,212 +595,16 @@ NameError: name 'whisper' is not defined
 `from textutils_all import whisper`, still works. `__all__` also tells the  
 readers of the module which names form its public interface.
 
-<!-- cd project -->
-
-## Packages
-
-*Folder: `project` (a new folder; create the sub-folder `shop` inside it)*
-
-When a project grows, even modules need to be organized. A **package** is a  
-directory that contains modules and a file named `__init__.py`. The file may  
-be empty; it marks the directory as a package.
-
-Let's create a package named `shop` with the `prices.py` module from the  
-previous sections. This is the structure you need:
-
-```text
-project/
-    shop/
-        __init__.py
-        prices.py
-```
-
-Save as `shop/__init__.py`:
-
-```python
-"""A small package for an online shop."""
-```
-
-Save as `shop/prices.py`:
-
-```python
-"""Helper functions for working with prices."""
-
-VAT_RATE = 0.20
-
-
-def add_vat(price):
-    return round(price * (1 + VAT_RATE), 2)
-
-
-if __name__ == "__main__":
-    print(add_vat(10))
-    print(add_vat(24.99))
-```
-
-A module inside a package is imported with a dotted name, `package.module`.  
-All three forms of the import work. The three programs go to the `project`  
-folder, next to the `shop` folder (not inside it).
-
-Save as `import_a.py`:
-
-```python
-import shop.prices
-
-print(shop.prices.add_vat(50))
-```
-
-Save as `import_b.py`:
-
-```python
-from shop import prices
-
-print(prices.add_vat(50))
-```
-
-Save as `import_c.py`:
-
-```python
-from shop.prices import add_vat
-
-print(add_vat(50))
-```
-
-```text
-$ python import_a.py
-60.0
-$ python import_b.py
-60.0
-$ python import_c.py
-60.0
-```
-
-Run them from the `project` folder, so that Python finds the `shop` package  
-there.
-
-### Relative imports
-
-Modules inside a package often use each other. Add a `cart.py` module to the  
-package:
-
-```text
-project/
-    import_a.py
-    import_b.py
-    import_c.py
-    shop/
-        __init__.py
-        cart.py
-        prices.py
-```
-
-Save as `shop/cart.py`:
-
-```python
-"""A simple shopping cart."""
-
-from .prices import add_vat
-
-
-class Cart:
-    def __init__(self):
-        self.items = []
-
-    def add(self, name, price):
-        self.items.append((name, price))
-
-    def subtotal(self):
-        total = 0
-        for name, price in self.items:
-            total += price
-        return total
-
-    def total(self):
-        return add_vat(self.subtotal())
-
-
-if __name__ == "__main__":
-    cart = Cart()
-    cart.add("Book", 15.0)
-    print(cart.total())
-```
-
-The line `from .prices import add_vat` is a **relative import**. The dot means  
-"the current package", so `.prices` is the `prices` module next to `cart.py`.  
-Two dots mean the parent package, as in `from ..models import User`. You can  
-also write the absolute form, `from shop.prices import add_vat`.
-
-Relative imports work only inside a package. If you run the file directly,  
-Python does not know which package it belongs to:
-
-```text
-$ python shop/cart.py
-Traceback (most recent call last):
-  File "/home/user/project/shop/cart.py", line 3, in <module>
-    from .prices import add_vat
-ImportError: attempted relative import with no known parent package
-```
-
-On Windows, write `python shop\cart.py`. To run a module that is part of a  
-package, use the `-m` option with the dotted module name, from the `project`  
-folder:
-
-```text
-$ python -m shop.cart
-18.0
-```
-
-### The `__init__.py` file
-
-Python runs `__init__.py` when the package is first imported. Besides marking  
-the directory as a package, it can make the most important names available  
-directly from the package. Replace the content of `shop/__init__.py` with  
-this.
-
-Save as `shop/__init__.py` (replace the old content):
-
-```python
-"""A small package for an online shop."""
-
-from .cart import Cart
-from .prices import add_vat
-```
-
-Users of the package can now write `from shop import Cart` instead of  
-`from shop.cart import Cart`.
-
-Save as `use_init.py` (in the `project` folder):
-
-```python
-from shop import Cart, add_vat
-
-cart = Cart()
-cart.add("Pen", 2.0)
-print(cart.total())
-print(add_vat(100))
-```
-
-```text
-$ python use_init.py
-2.4
-120.0
-```
-
-A directory without `__init__.py` can also be imported; Python treats it as a  
-**namespace package**. Namespace packages are meant for large projects that  
-are split across several directories. For your own packages, always create  
-`__init__.py`.
-
 ## The `__pycache__` directory
 
 After you import a module, you will find a new directory named `__pycache__`  
-next to it. List it in your terminal (`ls shop/__pycache__` on Linux and  
-macOS, `dir shop\__pycache__` on Windows):
+next to it. List it in your terminal, in the `lab` folder (`ls __pycache__` on  
+Linux and macOS, `dir __pycache__` on Windows). You will see one file for each  
+module that you imported, for example:
 
 ```text
-$ ls shop/__pycache__
-__init__.cpython-315.pyc
-cart.cpython-315.pyc
+$ ls __pycache__
+greetings.cpython-315.pyc
 prices.cpython-315.pyc
 ```
 
@@ -918,8 +722,6 @@ section.
   not `sqrt()`.
 - **Naming a file after a module**: a file named `random.py` or `json.py`  
   hides the standard module of the same name.
-- **Running a package module directly**: a module with relative imports must  
-  be run with `python -m package.module`.
 - **Wildcard imports**: `from module import *` hides where names come from and  
   can overwrite your own names.
 - **Circular imports**: see below.
@@ -968,12 +770,13 @@ ImportError: cannot import name 'func_b' from 'beta' (consider renaming '/home/u
 The traceback shows the loop: `alpha.py` imports `beta.py`, which imports  
 `alpha.py` again, and the name `func_b` does not exist yet, because `beta.py`  
 has not finished loading. Depending on the Python version, the last line may  
-instead say `partially initialized module 'beta' (most likely due to a  
-circular import)`; both messages describe the same problem.
+instead say  
+`partially initialized module 'beta' (most likely due to a circular import)`;  
+both messages describe the same problem.
 
-The fix is to move the shared code to a third module that both of them  
-import, so that the imports go in one direction only. Here, `func_a` is needed  
-by `beta`, so it moves to a new module.
+The fix is to move the shared code to a third module that both of them import,  
+so that the imports go in one direction only. Here, `func_a` is needed by  
+`beta`, so it moves to a new module.
 
 Save as `common.py`:
 
@@ -1017,24 +820,21 @@ only.
 
 ## A complete example
 
-*Folder: `receipt` (a new folder; create the sub-folder `shop` inside it)*
+*Folder: `receipt` (a new folder)*
 
 The following small project puts the parts of this chapter together. It prints  
-a receipt for a shopping cart. Create these four files and the empty-looking  
-folder structure first:
+a receipt for a shopping cart. It has three modules in one folder:
 
 ```text
 receipt/
     main.py
-    shop/
-        __init__.py
-        cart.py
-        prices.py
+    cart.py
+    prices.py
 ```
 
 The `prices.py` module calculates the price with VAT.
 
-Save as `shop/prices.py`:
+Save as `prices.py`:
 
 ```python
 """Helper functions for working with prices."""
@@ -1046,15 +846,15 @@ def add_vat(price):
     return round(price * (1 + VAT_RATE), 2)
 ```
 
-The `cart.py` module defines the shopping cart. It uses a relative import to  
-get `add_vat()` from its sibling module.
+The `cart.py` module defines the shopping cart. It imports `add_vat()` from  
+the `prices` module.
 
-Save as `shop/cart.py`:
+Save as `cart.py`:
 
 ```python
 """A simple shopping cart."""
 
-from .prices import add_vat
+from prices import add_vat
 
 
 class Cart:
@@ -1074,21 +874,7 @@ class Cart:
         return add_vat(self.subtotal())
 ```
 
-The `__init__.py` file makes the public names available directly from the  
-`shop` package and lists them in `__all__`.
-
-Save as `shop/__init__.py`:
-
-```python
-"""A small package for an online shop."""
-
-from .cart import Cart
-from .prices import add_vat
-
-__all__ = ["Cart", "add_vat"]
-```
-
-The `main.py` script uses the package. Its code is in the `main()` function,  
+The `main.py` script uses both modules. Its code is in the `main()` function,  
 which runs only when the file is executed directly.
 
 Save as `main.py`:
@@ -1096,7 +882,7 @@ Save as `main.py`:
 ```python
 """Print a receipt for a shopping cart."""
 
-from shop import Cart
+from cart import Cart
 
 
 def print_receipt(cart):
@@ -1132,7 +918,9 @@ Total with VAT     41.52
 ```
 
 Thanks to the main guard, another program can import `main` and call  
-`print_receipt()` with its own cart, without printing this receipt.
+`print_receipt()` with its own cart, without printing this receipt. When a  
+project grows to many modules, you can group them in packages, as described in  
+the next chapter, `packages.md`.
 
 ## Exercises
 
@@ -1167,9 +955,6 @@ Thanks to the main guard, another program can import `main` and call
 | Module search path | `sys.path` |
 | Private name | `_clean` |
 | Public names for `*` | `__all__ = ["shout"]` |
-| Import from a package | `from shop.prices import add_vat` |
-| Relative import | `from .prices import add_vat` |
-| Run a module in a package | `python -m shop.cart` |
 | Import by name | `importlib.import_module("math")` |
 | Lazy import (3.15+) | `lazy import json` |
 
