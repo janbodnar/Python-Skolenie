@@ -1,5 +1,55 @@
 # Examples
 
+
+
+```python
+# using slicing, print 60, 70, 80
+# using slicing, replace 10, 20, 30 with 1, 2, 3
+nums = [10, 20, 30, 40, 50, 60, 70, 80, 90]
+
+# date string 'YYYYMMDD' -> print year, month, day by slicing
+date = '20261204'
+
+# sum the numbers in the list and print the result
+data = ((1, 2, 3), (4, 5, 6), (7, 8, 9))
+
+# print randomly three words from the list
+# sort words in ascending and descending orders
+words1 = ['sky', 'blue', 'war', 'warm', 'north', 'car', 'sly', 'water', 'atom', 'yard']
+
+# select negative values that are even
+# select positive values that are odd
+vals = [1, -2, -3, 4, -5, 6, -7, 8, -9, 10, -4, -6]
+
+# create a new list of cleand words
+words2 = [' sky', 'time ', ' glow', 'small\n\n', '\tarchon', ' car\r', 'cup']
+
+# filter words starting with 'w'
+# filter words having 3 chars and starting with 's'
+# transform words into uppercase and print them
+words3 = ['sky', 'blue', 'war', 'warm', 'north', 'car', 'sly', 'water', 'atom', 'yard']
+
+# check whether each word is a palindrome
+# A palindrome is a word, number, phrase or sequence 
+# that reads the same forwards and backwards.
+words8 = ['level', 'sky', 'radar', 'water', 'noon']
+
+# zapis tieto slova do suboru words.txt do jedneho stlpca
+# nacitaj tieto slova zo suboru spat do zoznamu
+words4 = ['small', 'rock', 'nice', 'raw', 'atom', 'car', 'cup', 'cloud', 'water']
+```
+
+
+
+
+
+
+
+
+
+
+
+
 ## appending mode
 
 ```python
