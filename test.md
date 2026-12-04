@@ -40,7 +40,22 @@ words4 = ['small', 'rock', 'nice', 'raw', 'atom', 'car', 'cup', 'cloud', 'water'
 ```
 
 
+## Riesenia
 
+```python
+# using slicing, print (60, 70, 80)
+# using slicing, replace 10, 20, 30 with 1, 2, 3
+nums = [10, 20, 30, 40, 50, 60, 70, 80, 90]
+
+print(nums[5:8])
+nums[:3] = [1, 2, 3]
+
+print(nums)
+
+# --------------------------------------------
+
+
+```
 
 
 
