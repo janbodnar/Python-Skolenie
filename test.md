@@ -1,5 +1,79 @@
 # Examples
 
+## Rectangle & Circle
+
+```python
+import math
+
+class Circle:
+
+    def __init__(self, radius):
+        self.radius = radius
+
+    def area(self):
+        return self.radius * self.radius * math.pi
+
+    def perimeter(self):
+        return 2 * math.pi * self.radius
+
+    def set_radius(self, radius):
+        self.radius = radius
+
+    def get_radius(self):
+        return self.radius
+
+
+class Rectangle:
+
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+
+    def set_width(self, width):
+        self.width = width
+
+    def get_width(self):
+        return self.width
+
+    def set_height(self, height):
+        self.height = height
+
+    def get_height(self):
+        return self.height
+
+    def area(self):
+        return self.width * self.height
+
+    def perimeter(self):
+        return 2 * (self.width + self.height)
+
+r = Rectangle(10, 10)
+
+print(r.area())
+print(r.perimeter())
+
+r.set_width(20)
+print(r.area())
+print(r.perimeter())
+
+c = Circle(10)
+print(c.area())
+print(c.perimeter())
+
+c.set_radius(5)
+print(c.get_radius())
+print(c.area())
+print(c.perimeter())
+
+c.set_radius(25)
+print(c.get_radius())
+print(c.perimeter())
+print(c.area())
+```
+
+
+
+
 ## Methods
 
 ```python
