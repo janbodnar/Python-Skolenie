@@ -102,6 +102,14 @@ print(vals1)
 
 vals2 = list(filter(lambda val: val > 0 and val % 2 == 1, vals))
 print(vals2)
+
+# --------------------------------------------
+
+# create a new list of cleand words
+words2 = [' sky', 'time ', ' glow', 'small\n\n', '\tarchon', ' car\r', 'cup']
+
+cleaned_words = list(map(lambda word: word.strip(), words2))
+print(cleaned_words)
 ```
 
 
