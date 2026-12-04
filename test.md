@@ -1,5 +1,25 @@
 # Examples
 
+## Python main guard
+
+```python
+import utils
+
+
+def main():
+
+    print(utils.twice(10))
+
+    print(utils.__doc__)
+    print(utils.cube.__doc__)
+    print(utils.twice.__doc__)
+
+
+if __name__ == '__main__':
+    main()
+```
+
+
 
 ```python
 from faker import Faker
