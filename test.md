@@ -5,6 +5,7 @@
 from faker import Faker
 
 faker = Faker()
+
 filename = 'users.csv'
 
 with open(filename, 'w') as fd:
@@ -20,7 +21,8 @@ with open(filename, 'w') as fd:
         job = faker.job()
         city = faker.city()
 
-        row = f'{idx},{first_name},{last_name},"{job}",{city}\n'
+        # row = f'{idx},{first_name},{last_name},"{job}",{city}\n'
+        row = f'{idx};{first_name};{last_name};{job};{city}\n'
 
         fd.write(row)
 ```
