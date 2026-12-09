@@ -1,0 +1,38 @@
+{
+    "name": "Kníhkupectvo Pod Hradom",
+    "founded": 2009,
+    "open": true,
+    "website": null,
+    "address": {
+        "street": "Panská 12",
+        "city": "Bratislava",
+        "zip": "811 01"
+    },
+    "opening_hours": {
+        "mon-fri": "9:00-18:00",
+        "sat": "9:00-12:00"
+    },
+    "books": [
+        {
+            "title": "Malý princ",
+            "author": "Antoine de Saint-Exupéry",
+            "price": 9.9,
+            "tags": ["classic", "children"],
+            "in_stock": true
+        },
+        {
+            "title": "Python Crash Course",
+            "author": "Eric Matthes",
+            "price": 39.5,
+            "tags": ["programming", "python"],
+            "in_stock": true
+        },
+        {
+            "title": "Rozprávky",
+            "author": "Pavol Dobšinský",
+            "price": 14.2,
+            "tags": ["fairy tales", "classic", "slovak"],
+            "in_stock": false
+        }
+    ]
+}
