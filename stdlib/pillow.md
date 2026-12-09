@@ -1,1122 +1,752 @@
-# Working with images in Python
+# Working with SQLite in Python
 
-In this lesson we learn how to open, change, create, and save images with
-Python. We go step by step. Each step has a small, complete program that you
-can run and change. At the end we make some fun things: a pop-art poster,
-ASCII art, a color palette from a photo, and a fractal.
+In this lesson we learn how to store data in a database and read it back  
+using Python. We go step by step. Each step has a small, complete program  
+that you can copy, run, and change.
 
 **What you will learn**
 
-- what a digital image is made of
-- how to open an image and look at its properties
-- how to resize, crop, rotate, and flip images
-- how to apply filters and change brightness and colors
-- how to work with single pixels
-- how to draw shapes and text
-- how to process many images at once
+- what a database is and what SQLite is  
+- how to connect to a database from Python  
+- how to create a table and insert rows  
+- how to read rows back  
+- how to save (commit) your changes  
+- how to safely put your own values into SQL commands
 
 **What you should already know**
 
-- variables, tuples, lists, and dictionaries
-- `for` loops, including nested loops
-- functions
-- `if` / `elif` / `else`
+- variables, lists, and tuples  
+- `for` and `while` loops  
+- `try` / `except`
+
+You do not need to install anything. Everything in this lesson comes with Python.
 
 
-## What is a digital image?
+## What is a database?
 
-A digital image is a grid of tiny colored squares called **pixels**. If you
-zoom in far enough on any photo, you will see them.
+A *database* is an organized collection of data stored on disk. Instead of  
+writing data into a text file line by line, we store it in *tables*.  
+A table looks like a spreadsheet:
 
-An image has a **width** and a **height**, measured in pixels. A photo that
-is 4000 × 3000 pixels has 12 million pixels.
+| id | name       | population |
+|----|------------|------------|
+| 1  | Bratislava | 432000     |
+| 2  | Budapest   | 1759000    |
+| 3  | Prague     | 1280000    |
 
-### Coordinates
+- Each **column** has a name and a type of data (number, text, ...).  
+- Each **row** is one record: here, one city.
 
-Every pixel has a position `(x, y)`:
+We talk to a database using **SQL** (Structured Query Language). SQL is  
+a separate small language for working with tables. For example:
 
-- `x` goes from **left to right**
-- `y` goes from **top to bottom**
-- the point `(0, 0)` is the **top-left corner**
-
-```
-(0,0) ──────────► x
-  │
-  │     (3,1) is 4th pixel from the left,
-  │           2nd row from the top
-  ▼
-  y
+```sql
+SELECT name, population FROM cities;
 ```
 
-This is different from the graphs you know from math class, where `y` goes
-up. In images, `y` goes **down**.
-
-### Colors
-
-Each pixel has a color. The most common way to describe a color is **RGB**:
-three numbers for the amount of **R**ed, **G**reen, and **B**lue light.
-Each number is from `0` (none) to `255` (full).
-
-| Color  | RGB             |
-|--------|-----------------|
-| black  | (0, 0, 0)       |
-| white  | (255, 255, 255) |
-| red    | (255, 0, 0)     |
-| green  | (0, 255, 0)     |
-| blue   | (0, 0, 255)     |
-| yellow | (255, 255, 0)   |
-| gray   | (128, 128, 128) |
-
-Mixing red and green light gives yellow. When all three numbers are equal,
-you get a shade of gray.
-
-### Image modes
-
-The way pixels are stored is called the **mode**. You will meet these three:
-
-| Mode   | Meaning | One pixel looks like |
-|--------|---------|----------------------|
-| `RGB`  | color image | `(200, 120, 40)` |
-| `L`    | grayscale image (L = luminance, brightness) | `130` |
-| `RGBA` | color image with transparency (A = alpha) | `(200, 120, 40, 255)` |
-
-In `RGBA`, the fourth number says how opaque the pixel is: `0` is fully
-transparent, `255` is fully solid.
+This means: *give me the name and population of every row in the table  
+`cities`*. In this lesson we write SQL commands as Python strings and  
+send them to the database.
 
 
-## Installing Pillow
+## What is SQLite?
 
-Python does not include an image library, so we install one. The most
-popular is **Pillow**:
+SQLite is a small database engine. Most databases, such as PostgreSQL or  
+MySQL, run as a separate *server* program that you must install and  
+start. SQLite is different:
 
-```
-$ pip install pillow
-```
+- There is **no server**. The whole database is a **single file** on your disk.  
+- There is **nothing to configure**.  
+- It is very **small and fast**, so it is used almost everywhere: in phones,  
+  web browsers, desktop programs, and small devices.
 
-Even though the package is called `pillow`, we import it as `PIL`:
+SQLite is a great choice for learning SQL and for small and medium programs.
+
+
+## The `sqlite3` module
+
+Python talks to SQLite through the `sqlite3` module. It is part of the  
+standard library, so you only need to import it:
 
 ```python
-from PIL import Image
+import sqlite3
 ```
 
-Check that it works:
+Before we write code, let us learn five words that we will use all the time.
+
+| Term            | Meaning |
+|-----------------|---------|
+| **connection**  | An open link to one database file. Created with `sqlite3.connect()`. |
+| **cursor**      | An object that sends SQL commands and holds the results. Created with `con.cursor()`. |
+| **query**       | An SQL command, for example `SELECT ...` or `INSERT ...`. |
+| **row**         | One record returned by a query. In Python, a row is a tuple by default. |
+| **transaction** | A group of changes that are saved together with `commit()` or cancelled together with `rollback()`. |
+
+The usual workflow always has the same four parts:
+
+1. connect to the database  
+2. create a cursor  
+3. execute SQL commands (and fetch results)  
+4. commit changes and close the connection
+
+
+## Step 1: Connect and print the SQLite version
+
+Our first program connects to a database and asks SQLite for its version.
 
 ```python
-import PIL
-print(PIL.__version__)
+import sqlite3
+
+con = sqlite3.connect('cities.db')
+
+cur = con.cursor()
+cur.execute('SELECT sqlite_version()')
+
+version = cur.fetchone()
+print(f'SQLite version: {version[0]}')
+
+con.close()
 ```
 
-This lesson needs Pillow 10.1 or newer.
-
-### A photo to work with
-
-Most examples use a photo stored at `data/photo.jpg`. Put any JPEG photo
-there (a landscape or a flower works well) and run the programs from the
-course folder, so that the path `data/photo.jpg` is correct. The programs
-save their results into the current folder.
-
-
-## Step 1: Create an image from nothing
-
-We start without any photo. We create a new, empty image and save it.
+Let us go through it line by line.
 
 ```python
-from PIL import Image
-
-img = Image.new('RGB', (400, 300), 'skyblue')
-img.save('blue.png')
-
-print('Image saved')
+con = sqlite3.connect('cities.db')
 ```
+
+We connect to the file `cities.db`. **If the file does not exist, SQLite  
+creates it** (an empty database). After you run the program, you will find  
+a new file `cities.db` next to your script.
 
 ```python
-img = Image.new('RGB', (400, 300), 'skyblue')
+cur = con.cursor()
+cur.execute('SELECT sqlite_version()')
 ```
 
-`Image.new` takes three things:
-
-1. the mode: `'RGB'`
-2. the size as a tuple `(width, height)`: 400 pixels wide, 300 pixels high
-3. the background color: a name like `'skyblue'`, or an RGB tuple
-   like `(135, 206, 235)`
+We create a cursor and use it to run an SQL query. `sqlite_version()` is  
+a function built into SQLite.
 
 ```python
-img.save('blue.png')
+version = cur.fetchone()
+print(f'SQLite version: {version[0]}')
 ```
 
-`save` writes the image to a file. Pillow looks at the file extension
-(`.png`) to decide the file format.
-
-Open `blue.png` in any image viewer. You will see a light blue rectangle.
-
-### Coloring pixels one by one
-
-Now let us color each pixel ourselves. We make a flag with three
-horizontal stripes: white, blue, and red.
+`fetchone` returns one row of the result. A row is a tuple, even if it  
+has only one value, so we take the first item with `version[0]`.
 
 ```python
-from PIL import Image
-
-width = 300
-height = 200
-
-img = Image.new('RGB', (width, height))
-
-for y in range(height):
-    for x in range(width):
-
-        if y < height // 3:
-            color = (255, 255, 255)   # white
-        elif y < 2 * height // 3:
-            color = (11, 78, 162)     # blue
-        else:
-            color = (238, 28, 37)     # red
-
-        img.putpixel((x, y), color)
-
-img.save('tricolor.png')
+con.close()
 ```
 
-- The outer loop goes over the rows (`y`), the inner loop over the
-  columns (`x`). Together they visit every pixel.
-- `height // 3` is one third of the height. The top third is white,
-  the middle third blue, and the bottom third red.
-- `img.putpixel((x, y), color)` sets the color of one pixel.
+When we are done, we close the connection.
 
-These are the stripes of the Slovak flag. (The coat of arms is a bit too
-hard for now. We learn to draw shapes in Step 13.)
+```
+$ python version.py
+SQLite version: 3.45.1
+```
 
-**Try it:** Change the program to make vertical stripes instead
-(like the flag of France or Italy). Hint: you only need to change
-which variable the `if` conditions look at.
+Your version number may be different.
+
+> **Tip:** The version is also available directly as `sqlite3.sqlite_version`,  
+> without running any SQL.
 
 
-## Step 2: A color gradient
+### Handling errors
 
-A gradient is a smooth change from one color to another. This is a nice
-example of computing a color from the position of a pixel.
+Working with files and databases can fail: the file can be locked, the  
+disk can be full, or our SQL can contain a typo. All errors from the  
+`sqlite3` module are of type `sqlite3.Error`, so we can catch them.
 
 ```python
-from PIL import Image
+import sqlite3
 
-width = 512
-height = 256
+con = None
 
-img = Image.new('RGB', (width, height))
+try:
+    con = sqlite3.connect('cities.db')
 
-for y in range(height):
-    for x in range(width):
+    cur = con.cursor()
+    cur.execute('SELECT sqlite_version()')
 
-        r = x * 255 // (width - 1)    # 0 on the left, 255 on the right
-        g = y * 255 // (height - 1)   # 0 at the top, 255 at the bottom
-        b = 128
+    version = cur.fetchone()
+    print(f'SQLite version: {version[0]}')
 
-        img.putpixel((x, y), (r, g, b))
+except sqlite3.Error as e:
+    print(f'Error: {e}')
 
-img.save('gradient.png')
+finally:
+    if con:
+        con.close()
 ```
 
-- The red part grows from left to right.
-- The green part grows from top to bottom.
-- The blue part is always the same.
+The `finally` block always runs, whether there was an error or not. That is  
+where we close the connection.
 
-So the top-left corner is dark blue-purple `(0, 0, 128)`, the
-bottom-right corner is a light yellow `(255, 255, 128)`, and everything
-in between blends smoothly.
+Why do we write `con = None` at the top? If `sqlite3.connect` itself fails,  
+the variable `con` would never be created, and `if con:` in the `finally`  
+block would raise a `NameError`. Starting with `None` prevents that.
 
-**Try it:** Make `b` depend on `x` too, for example `b = 255 - r`.
-What changes?
+**Try it:** Change `sqlite_version()` to `sqlite_versio()` (a typo) and run  
+the program. What does the error message say?
 
 
-## Step 3: Open an image and look at it
+## Step 2: Create a table and insert rows
 
-Now we work with a real photo.
+Now we create a table called `cities` and put three rows in it.
 
 ```python
-from PIL import Image
+import sqlite3
 
-img = Image.open('data/photo.jpg')
+con = sqlite3.connect('cities.db')
+cur = con.cursor()
 
-print(f'Format: {img.format}')
-print(f'Size:   {img.size}')
-print(f'Width:  {img.width}')
-print(f'Height: {img.height}')
-print(f'Mode:   {img.mode}')
+cur.execute('DROP TABLE IF EXISTS cities')
+cur.execute('CREATE TABLE cities(id INTEGER PRIMARY KEY, name TEXT, population INTEGER)')
 
-img.show()
+cur.execute("INSERT INTO cities(name, population) VALUES('Bratislava', 432000)")
+cur.execute("INSERT INTO cities(name, population) VALUES('Budapest', 1759000)")
+cur.execute("INSERT INTO cities(name, population) VALUES('Prague', 1280000)")
+
+con.commit()
+con.close()
+
+print('Table created')
 ```
 
-```
-$ python info.py
-Format: JPEG
-Size:   (640, 427)
-Width:  640
-Height: 427
-Mode:   RGB
-```
-
-Your numbers depend on your photo.
-
-- `img.size` is a tuple `(width, height)`.
-- `img.width` and `img.height` give the two numbers separately.
-- `img.show()` opens the image in your system's default image viewer.
-  It is useful for quick checks while you learn.
-
-### Reading one pixel
+There is a lot new here, so let us take it slowly.
 
 ```python
-pixel = img.getpixel((0, 0))
-print(pixel)
+cur.execute('DROP TABLE IF EXISTS cities')
 ```
 
-This prints the color of the top-left pixel, for example `(2, 19, 13)`.
-
-**Try it:** Print the color of the pixel in the very center of the photo.
-Hint: use `img.width // 2` and `img.height // 2`.
-
-
-## Step 4: Save in a different format
-
-Converting an image to another format is just opening it and saving it
-with a different extension.
+This deletes the table if it already exists. Without this line, the second  
+run of the program would fail with `table cities already exists`. In a real  
+program you would not delete your data like this, but for learning it lets  
+us run the example again and again.
 
 ```python
-from pathlib import Path
-from PIL import Image
-
-img = Image.open('data/photo.jpg')
-
-img.save('photo.png')
-img.save('photo_q90.jpg', quality=90)
-img.save('photo_q20.jpg', quality=20)
-
-for name in ['photo.png', 'photo_q90.jpg', 'photo_q20.jpg']:
-    size_kb = Path(name).stat().st_size / 1024
-    print(f'{name:<15} {size_kb:8.1f} KB')
+cur.execute('CREATE TABLE cities(id INTEGER PRIMARY KEY, name TEXT, population INTEGER)')
 ```
 
-```
-$ python convert.py
-photo.png          368.6 KB
-photo_q90.jpg       47.4 KB
-photo_q20.jpg       11.0 KB
-```
+We create a table with three columns:
 
-- **PNG** keeps every pixel exactly. The file is big.
-- **JPEG** throws away small details that the eye hardly notices,
-  so the file is much smaller. The `quality` option goes from 1 to 95.
-  Lower quality means a smaller file but a worse picture.
-
-**Try it:** Open `photo_q20.jpg` and zoom in. Can you see the little
-blocks? These are called *JPEG artifacts*.
-
-
-## Step 5: Resize an image
+- `id INTEGER PRIMARY KEY` — a unique number for each row. We do not fill  
+  it ourselves: SQLite gives every new row the next free number automatically.  
+- `name TEXT` — the name of the city.  
+- `population INTEGER` — a whole number.
 
 ```python
-from PIL import Image
-
-img = Image.open('data/photo.jpg')
-print(f'Original size: {img.size}')
-
-squashed = img.resize((300, 300))
-squashed.save('squashed.jpg')
-
-new_width = 300
-new_height = round(img.height * new_width / img.width)
-
-resized = img.resize((new_width, new_height))
-resized.save('resized.jpg')
-
-print(f'New size: {resized.size}')
+cur.execute("INSERT INTO cities(name, population) VALUES('Bratislava', 432000)")
 ```
 
-`resize` takes the new size `(width, height)` and returns a **new** image.
-The original `img` stays unchanged.
-
-Look at `squashed.jpg`: the photo looks stretched or squashed. We forced a
-rectangular photo into a square. To keep the shape correct, we must keep
-the **aspect ratio** (the ratio of width to height). That is what the
-calculation of `new_height` does: if the width becomes half as big, the
-height also becomes half as big.
-
-### An easier way: `thumbnail`
+`INSERT` adds one row. We list the columns we fill (`name, population`) and  
+then their values. Notice the quotes: the Python string uses double quotes  
+`"..."`, so inside it we can use single quotes `'...'` for the SQL text value.
 
 ```python
-from PIL import Image
-
-img = Image.open('data/photo.jpg')
-
-img.thumbnail((200, 200))
-img.save('thumbnail.jpg')
-
-print(img.size)
+con.commit()
 ```
 
-`thumbnail` makes the image fit into a 200 × 200 box and keeps the aspect
-ratio automatically. A landscape photo becomes 200 pixels wide and less
-than 200 pixels high.
+**This line is very important.** When you change data (`INSERT`, `UPDATE`,  
+`DELETE`), Python's `sqlite3` module starts a *transaction*. The changes  
+are not saved to the file until you call `commit()`. If you close the  
+connection without committing, **your changes are lost**.
 
-> **Watch out:** `thumbnail` is different from `resize`. It does **not**
-> return a new image. It changes `img` itself and returns `None`.
-> So `small = img.thumbnail((200, 200))` is a mistake: `small` would be `None`.
+**Try it:** Remove the `con.commit()` line, run the program, and then run  
+the program from Step 6 to read the table. The rows are not there.  
+Put the line back.
 
 
-## Step 6: Crop an image
+## Step 3: Let `with` commit for you
 
-Cropping cuts out a rectangle from the image. We describe the rectangle by
-a tuple of four numbers called a **box**:
-
-```
-(left, top, right, bottom)
-```
+Forgetting `commit()` is a very common mistake. Python can help: a  
+connection can be used in a `with` statement.
 
 ```python
-from PIL import Image
+import sqlite3
 
-img = Image.open('data/photo.jpg')
+con = sqlite3.connect('cities.db')
 
-box = (100, 50, 400, 300)
-part = img.crop(box)
-part.save('cropped.jpg')
+with con:
+    cur = con.cursor()
+    cur.execute("INSERT INTO cities(name, population) VALUES('Warsaw', 1748000)")
 
-print(part.size)
+con.close()
+
+print('Row added')
 ```
 
-This cuts out the area from `x = 100` to `x = 400` and from `y = 50` to
-`y = 300`. The result is 300 × 250 pixels.
+When the `with` block ends:
 
-### Crop the center square
+- if everything went fine, the changes are **committed** automatically;  
+- if an error happened inside the block, the changes are **rolled back**  
+  (cancelled), so the database does not end up half-changed.
 
-A common task is cutting the largest possible square out of the middle of
-a photo, for example for a profile picture.
+> **Watch out:** `with con:` does **not** close the connection. It only  
+> commits or rolls back. That is why we still call `con.close()` at the end.  
+> (This is different from `with open(...)` for files, which does close the file.)
+
+From now on, we use `with con:` for every block that changes data.
+
+
+## Step 4: Insert many rows with `executemany`
+
+Writing one `INSERT` per row is tiring. Usually our data is already in  
+a Python list or tuple, and we want to insert all of it at once.
 
 ```python
-from PIL import Image
-
-img = Image.open('data/photo.jpg')
-
-side = min(img.width, img.height)
-
-left = (img.width - side) // 2
-top = (img.height - side) // 2
-
-square = img.crop((left, top, left + side, top + side))
-square.save('square.jpg')
-
-print(square.size)
-```
-
-- The side of the square is the shorter of the two dimensions.
-- `left` and `top` are chosen so that the same amount is cut from both
-  sides.
-
-**Try it:** Turn the center-square code into a function
-`crop_square(img)` that returns the square image.
-
-
-## Step 7: Rotate and flip
-
-```python
-from PIL import Image
-
-img = Image.open('data/photo.jpg')
-
-img.rotate(90, expand=True).save('rotated_90.jpg')
-img.rotate(30).save('rotated_30.jpg')
-img.rotate(30, expand=True, fillcolor='white').save('rotated_30_expand.jpg')
-
-img.transpose(Image.Transpose.FLIP_LEFT_RIGHT).save('mirror.jpg')
-img.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save('upside_down.jpg')
-```
-
-- `rotate(angle)` turns the image **counterclockwise** by the given number
-  of degrees. Use a negative number to turn clockwise.
-- Without `expand=True`, the image keeps its original size, so the corners
-  of the rotated photo are cut off. Look at `rotated_30.jpg`.
-- With `expand=True`, the image grows so that the whole rotated photo fits.
-  The new empty corners are black, unless we choose another `fillcolor`.
-- `transpose` flips the image, like a mirror.
-
-Notice that we wrote `img.rotate(90, expand=True).save(...)` on one line.
-`rotate` returns a new image, and we call `save` on it right away. This is
-called **method chaining**.
-
-
-## Step 8: Grayscale and color channels
-
-To make a black-and-white photo, we convert it to mode `L`.
-
-```python
-from PIL import Image
-
-img = Image.open('data/photo.jpg')
-
-gray = img.convert('L')
-gray.save('gray.jpg')
-
-print(img.getpixel((0, 0)))
-print(gray.getpixel((0, 0)))
-```
-
-```
-(2, 19, 13)
-13
-```
-
-A color pixel has three numbers. A grayscale pixel has only one: its
-brightness.
-
-### Splitting the channels
-
-An RGB image is really three grayscale images stacked together, one for
-each color. These are called **channels**. We can take them apart and put
-them back together in a different order.
-
-```python
-from PIL import Image
-
-img = Image.open('data/photo.jpg')
-
-r, g, b = img.split()
-
-r.save('channel_red.jpg')
-
-swapped = Image.merge('RGB', (b, g, r))
-swapped.save('swapped.jpg')
-```
-
-- `split()` returns three grayscale images. In `channel_red.jpg`, bright
-  areas are the places with a lot of red.
-- `Image.merge` builds a color image from channels. We swapped red and
-  blue, so red flowers turn blue and the blue sky turns orange-brown.
-
-**Try it:** Try other orders, like `(g, r, b)` or `(b, r, g)`.
-
-
-## Step 9: Filters
-
-A **filter** changes each pixel based on the pixels around it. Pillow has
-many ready-made filters in the `ImageFilter` module.
-
-```python
-from PIL import Image, ImageFilter
-
-img = Image.open('data/photo.jpg')
-
-filters = {
-    'blur': ImageFilter.BLUR,
-    'contour': ImageFilter.CONTOUR,
-    'emboss': ImageFilter.EMBOSS,
-    'edges': ImageFilter.FIND_EDGES,
-    'sharpen': ImageFilter.SHARPEN,
-    'gaussian': ImageFilter.GaussianBlur(radius=8),
-}
-
-for name, flt in filters.items():
-    result = img.filter(flt)
-    result.save(f'filter_{name}.jpg')
-    print(f'Saved filter_{name}.jpg')
-```
-
-We keep the filters in a dictionary and apply them in a loop. This saves
-us from writing the same three lines six times.
-
-- `CONTOUR` makes the photo look like a pencil drawing.
-- `EMBOSS` makes it look like it is pressed into metal.
-- `FIND_EDGES` shows only the edges, on a black background.
-- `GaussianBlur(radius=8)` is a soft blur. A bigger radius means more blur.
-
-**Try it:** Find the edges of the **grayscale** version of the photo.
-Then apply `ImageFilter.CONTOUR` to `gray`. Which one looks more like a sketch?
-
-
-## Step 10: Brightness, contrast, and color
-
-The `ImageEnhance` module changes the overall look of a photo.
-
-```python
-from PIL import Image, ImageEnhance
-
-img = Image.open('data/photo.jpg')
-
-brighter = ImageEnhance.Brightness(img).enhance(1.5)
-brighter.save('brighter.jpg')
-
-darker = ImageEnhance.Brightness(img).enhance(0.5)
-darker.save('darker.jpg')
-
-contrast = ImageEnhance.Contrast(img).enhance(2.0)
-contrast.save('contrast.jpg')
-
-vivid = ImageEnhance.Color(img).enhance(2.0)
-vivid.save('vivid.jpg')
-
-faded = ImageEnhance.Color(img).enhance(0.3)
-faded.save('faded.jpg')
-```
-
-Every enhancer works the same way: the number `1.0` means *no change*.
-Numbers above 1 make the effect stronger, numbers below 1 make it weaker.
-`Color` with `0.0` gives a grayscale image.
-
-
-## Step 11: Change pixels yourself — a sepia photo
-
-Filters and enhancers are ready-made. But we can also write our own effect
-by changing every pixel in a loop, just like in Step 1.
-
-A **sepia** photo has a warm, brownish tone, like a very old photograph.
-For each pixel we compute new red, green, and blue values from the old
-ones, using a well-known formula.
-
-```python
-from PIL import Image
-
-
-def sepia_pixel(r, g, b):
-
-    new_r = int(0.393 * r + 0.769 * g + 0.189 * b)
-    new_g = int(0.349 * r + 0.686 * g + 0.168 * b)
-    new_b = int(0.272 * r + 0.534 * g + 0.131 * b)
-
-    return (min(new_r, 255), min(new_g, 255), min(new_b, 255))
-
-
-img = Image.open('data/photo.jpg')
-img.thumbnail((500, 500))
-
-for y in range(img.height):
-    for x in range(img.width):
-        r, g, b = img.getpixel((x, y))
-        img.putpixel((x, y), sepia_pixel(r, g, b))
-
-img.save('sepia.jpg')
-```
-
-- The function `sepia_pixel` takes one color and returns the new color.
-- The formula can produce numbers bigger than 255, which is not allowed.
-  `min(new_r, 255)` keeps the value at 255 at most.
-- We make the photo smaller with `thumbnail` first. Pixel loops in Python
-  are slow: a 12-megapixel photo has 12 million pixels, and the program
-  would take a long time.
-
-**Try it:** Write a function `invert_pixel(r, g, b)` that returns
-`(255 - r, 255 - g, 255 - b)`. Use it instead of `sepia_pixel`. You get a
-photo negative.
-
-
-## Step 12: Pixelate a photo
-
-Here is a clever trick that needs no loops: we make the photo tiny and then
-make it big again.
-
-```python
-from PIL import Image
-
-img = Image.open('data/photo.jpg')
-
-block = 16
-
-small = img.resize((img.width // block, img.height // block))
-pixelated = small.resize(img.size, Image.Resampling.NEAREST)
-
-pixelated.save('pixelated.jpg')
-```
-
-- First, the photo is made 16 times smaller. Each pixel of `small` now
-  stands for a 16 × 16 block of the original.
-- Then we enlarge it back to the original size. `NEAREST` means: do not
-  blend the pixels smoothly, just copy each one. So every small pixel
-  becomes a 16 × 16 square of one color.
-
-The result looks like a retro video game.
-
-**Try it:** Try `block = 4` and `block = 40`.
-
-
-## Step 13: Drawing shapes
-
-The `ImageDraw` module lets us draw on an image, like with a pen. Let us
-draw a simple picture of a house.
-
-```python
-from PIL import Image, ImageDraw
-
-img = Image.new('RGB', (500, 400), 'lightskyblue')
-draw = ImageDraw.Draw(img)
-
-# ground
-draw.rectangle((0, 300, 500, 400), fill='forestgreen')
-
-# sun
-draw.ellipse((380, 30, 460, 110), fill='gold')
-
-# house wall
-draw.rectangle((150, 180, 350, 330), fill='beige', outline='black', width=3)
-
-# roof - a triangle given by its three corners
-draw.polygon([(130, 180), (250, 80), (370, 180)], fill='firebrick', outline='black')
-
-# door and window
-draw.rectangle((225, 250, 275, 330), fill='saddlebrown')
-draw.rectangle((170, 210, 215, 250), fill='lightyellow', outline='black', width=2)
-
-# a line from the sun, like a ray
-draw.line((380, 70, 330, 70), fill='gold', width=4)
-
-img.save('house.png')
-```
-
-- `ImageDraw.Draw(img)` gives us a drawing object for the image.
-- Rectangles and ellipses are described by a **box**
-  `(left, top, right, bottom)`, just like `crop`. An ellipse is drawn
-  inside its box, so a square box gives a circle.
-- A polygon is described by a list of its corner points.
-- `fill` is the inside color, `outline` the border color, and `width` the
-  border thickness.
-
-The order matters: later shapes are painted **over** earlier ones. That is
-why we draw the ground and the wall first, and the door and window last.
-
-**Try it:** Add a second window, a cloud made of three overlapping white
-ellipses, and a few more sun rays.
-
-
-## Step 14: Draw a bar chart from data
-
-Drawing becomes really useful when we combine it with data. Let us draw a
-bar chart of city populations. (You know this data from the SQLite lesson.)
-
-```python
-from PIL import Image, ImageDraw, ImageFont
+import sqlite3
 
 cities = [
     ('Bratislava', 432000),
-    ('Prague', 1280000),
     ('Budapest', 1759000),
-    ('Berlin', 3671000),
+    ('Prague', 1280000),
+    ('Warsaw', 1748000),
     ('Los Angeles', 3971000),
     ('New York', 8550000),
+    ('Edinburgh', 464000),
+    ('Suzhou', 4327066),
+    ('Zhengzhou', 4122087),
+    ('Berlin', 3671000),
 ]
 
-width = 700
-height = 420
-left_margin = 140
-bar_height = 40
-gap = 20
-top = 70
+con = sqlite3.connect('cities.db')
 
-img = Image.new('RGB', (width, height), 'white')
-draw = ImageDraw.Draw(img)
+with con:
+    cur = con.cursor()
 
-title_font = ImageFont.load_default(size=26)
-font = ImageFont.load_default(size=16)
+    cur.execute('DROP TABLE IF EXISTS cities')
+    cur.execute('CREATE TABLE cities(id INTEGER PRIMARY KEY, name TEXT, population INTEGER)')
+    cur.executemany('INSERT INTO cities(name, population) VALUES(?, ?)', cities)
 
-draw.text((20, 20), 'City populations', fill='black', font=title_font)
+con.close()
 
-largest = max(population for name, population in cities)
-max_bar = width - left_margin - 110
-
-for i, (name, population) in enumerate(cities):
-
-    y = top + i * (bar_height + gap)
-    bar_length = population / largest * max_bar
-
-    draw.text((20, y + 10), name, fill='black', font=font)
-    draw.rectangle((left_margin, y, left_margin + bar_length, y + bar_height), fill='steelblue')
-    draw.text((left_margin + bar_length + 10, y + 10), f'{population:,}', fill='black', font=font)
-
-img.save('chart.png')
+print(f'{len(cities)} cities inserted')
 ```
 
-There are several new things, so let us go through them.
+The new part is:
 
 ```python
-font = ImageFont.load_default(size=16)
+cur.executemany('INSERT INTO cities(name, population) VALUES(?, ?)', cities)
 ```
 
-To write text, we need a font. `load_default` gives us a font that comes
-with Pillow, in the size we ask for. To use another font installed on your
-computer, use `ImageFont.truetype('arial.ttf', 16)` instead.
+- The `?` signs are **placeholders**. They mark where the values go.  
+- `executemany` runs the command once for every tuple in the list.  
+  The first item of the tuple goes into the first `?`, the second  
+  into the second `?`.
+
+So this one line does the same work as ten `INSERT` lines. We will learn  
+more about placeholders in Step 9.
+
+The rest of this lesson uses this table with ten cities, so **run this  
+program before you continue**.
+
+
+## Step 5: Run a whole SQL script
+
+Sometimes we have several SQL commands written together, for example in a  
+`.sql` file. `executescript` runs them all at once. The commands are  
+separated by semicolons `;`.
 
 ```python
-draw.text((20, 20), 'City populations', fill='black', font=title_font)
+import sqlite3
+
+con = None
+
+try:
+    con = sqlite3.connect(':memory:')
+    cur = con.cursor()
+
+    cur.executescript('''
+        CREATE TABLE cars(id INTEGER PRIMARY KEY, name TEXT, price INTEGER);
+        INSERT INTO cars(name, price) VALUES('Audi', 52642);
+        INSERT INTO cars(name, price) VALUES('Mercedes', 57127);
+        INSERT INTO cars(name, price) VALUES('Skoda', 9000);
+        INSERT INTO cars(name, price) VALUES('Volvo', 29000);
+        INSERT INTO cars(name, price) VALUES('Bentley', 350000);
+        INSERT INTO cars(name, price) VALUES('Citroen', 21000);
+        INSERT INTO cars(name, price) VALUES('Hummer', 41400);
+        INSERT INTO cars(name, price) VALUES('Volkswagen', 21600);
+    ''')
+
+    con.commit()
+
+    cur.execute('SELECT COUNT(*) FROM cars')
+    print(f'Number of cars: {cur.fetchone()[0]}')
+
+except sqlite3.Error as e:
+    if con:
+        con.rollback()
+    print(f'Error executing script: {e}')
+
+finally:
+    if con:
+        con.close()
 ```
 
-`draw.text` writes text. The point `(20, 20)` is the top-left corner of
-the text.
+Two new things here:
 
 ```python
-largest = max(population for name, population in cities)
-bar_length = population / largest * max_bar
+con = sqlite3.connect(':memory:')
 ```
 
-The longest bar belongs to the largest city and has the length `max_bar`.
-Every other bar is shorter in the same proportion. For example, a city
-with half the population gets a bar half as long.
+`':memory:'` is a special name. It creates a database **in memory** instead  
+of a file. It is very fast, but everything disappears when the connection is  
+closed. This is handy for experiments and tests.
 
 ```python
-for i, (name, population) in enumerate(cities):
-    y = top + i * (bar_height + gap)
+con.rollback()
 ```
 
-`enumerate` gives us the number of each row (`i = 0, 1, 2, ...`), so each
-bar is drawn lower than the one before.
+If something goes wrong, `rollback()` cancels all changes since the last  
+commit. Here we call it ourselves in the `except` block.
 
-`f'{population:,}'` prints the number with thousands separators:
-`8,550,000`.
+```
+$ python script.py
+Number of cars: 8
+```
 
-**Try it:** Sort the cities so that the biggest is at the top.
-Then color the bar of the biggest city in a different color.
+> **Note:** `executescript` is meant for fixed SQL that you wrote yourself.  
+> It does not support `?` placeholders.
+
+**Try it:** Change `INSERT INTO cars` in one line to `INSERT INTO carz`.  
+Run the program. What happens?
 
 
-## Step 15: Add a watermark
+## Step 6: Read all rows with `fetchall`
 
-A **watermark** is semi-transparent text on a photo, often used to show
-who owns it. To get transparency, we draw the text on a separate,
-transparent layer and then put this layer on top of the photo.
+Now we read the data back. We use the `SELECT` command.
 
 ```python
-from PIL import Image, ImageDraw, ImageFont
+import sqlite3
 
-photo = Image.open('data/photo.jpg').convert('RGBA')
+con = sqlite3.connect('cities.db')
+cur = con.cursor()
 
-layer = Image.new('RGBA', photo.size, (0, 0, 0, 0))
-draw = ImageDraw.Draw(layer)
+cur.execute('SELECT * FROM cities')
+rows = cur.fetchall()
 
-text = '© My Photo 2026'
-font = ImageFont.load_default(size=photo.width // 15)
+for row in rows:
+    print(row)
 
-left, top, right, bottom = draw.textbbox((0, 0), text, font=font)
-text_width = right - left
-text_height = bottom - top
-
-margin = 20
-x = photo.width - text_width - margin
-y = photo.height - text_height - margin * 2
-
-draw.text((x, y), text, font=font, fill=(255, 255, 255, 140))
-
-result = Image.alpha_composite(photo, layer)
-result.convert('RGB').save('watermark.jpg')
+con.close()
 ```
 
-Step by step:
+- `SELECT * FROM cities` means *all columns (`*`) of all rows*.  
+- `fetchall()` returns a **list of tuples**, one tuple per row.
 
-1. We convert the photo to `RGBA` so it can be combined with a
-   transparent layer.
-2. `layer` is a new image of the same size, completely transparent:
-   the color `(0, 0, 0, 0)` has alpha `0`.
-3. `draw.textbbox` tells us how big the text will be. We use it to put the
-   text in the bottom-right corner.
-4. The text color is `(255, 255, 255, 140)`: white, but only about half
-   solid (140 out of 255).
-5. `Image.alpha_composite` puts the layer on top of the photo.
-6. JPEG cannot store transparency, so we convert back to `RGB` before saving.
+We do not change any data here, so we do not need `commit()` or `with con:`.
 
-**Try it:** Put the watermark in the center of the photo, and make it
-less visible (a smaller alpha value).
+```
+$ python fetch_all.py
+(1, 'Bratislava', 432000)
+(2, 'Budapest', 1759000)
+(3, 'Prague', 1280000)
+(4, 'Warsaw', 1748000)
+(5, 'Los Angeles', 3971000)
+(6, 'New York', 8550000)
+(7, 'Edinburgh', 464000)
+(8, 'Suzhou', 4327066)
+(9, 'Zhengzhou', 4122087)
+(10, 'Berlin', 3671000)
+```
 
-
-## Step 16: Process many images at once
-
-Imagine you have 200 holiday photos and you need small versions of all of
-them for a website. Doing it by hand would take hours. With Python, it is a
-few lines.
+Because each row is a tuple, we can unpack it into variables:
 
 ```python
-from pathlib import Path
-from PIL import Image
-
-source = Path('data')
-target = Path('thumbnails')
-target.mkdir(exist_ok=True)
-
-for path in source.glob('*.jpg'):
-
-    with Image.open(path) as img:
-        img.thumbnail((300, 300))
-        img.save(target / path.name)
-
-    print(f'{path.name} done')
+for id, name, population in rows:
+    print(f'{id:>2}  {name:<12} {population:>9}')
 ```
 
-- `Path('data')` represents the `data` folder.
-- `mkdir(exist_ok=True)` creates the `thumbnails` folder. If it already
-  exists, nothing happens and there is no error.
-- `source.glob('*.jpg')` finds all files that end with `.jpg`.
-- `target / path.name` builds a path like `thumbnails/photo.jpg`.
-- `with Image.open(path) as img:` closes the file automatically after the
-  block. When we open many files in a loop, this is the safe way.
+### Choosing columns, filtering, and sorting
 
-**Try it:** Change the program so that it also converts every photo to
-grayscale and saves it as PNG. Hint: `path.stem` is the file name without
-the extension.
+SQL can do much of the work for us. A few examples you can put into  
+`cur.execute(...)`:
+
+```sql
+SELECT name FROM cities
+SELECT name, population FROM cities WHERE population > 3000000
+SELECT name, population FROM cities ORDER BY population DESC
+```
+
+**Try it:** Print only the names of cities with fewer than one million  
+people, sorted alphabetically. (Hint: `WHERE` and `ORDER BY name`.)
 
 
-## Step 17: A pop-art poster
+## Step 7: Read rows one by one
 
-Let us make something more artistic: four copies of the same photo, each
-in different bright colors, arranged in a 2 × 2 grid. This style was made
-famous by pop-art posters in the 1960s.
+`fetchall` loads all rows into memory at once. For a very big table, it is  
+better to take rows one at a time.
 
 ```python
-from PIL import Image, ImageOps
+import sqlite3
 
-img = Image.open('data/photo.jpg')
-img.thumbnail((400, 400))
+con = sqlite3.connect('cities.db')
+cur = con.cursor()
 
-gray = ImageOps.grayscale(img)
-gray = ImageOps.autocontrast(gray)
+cur.execute('SELECT * FROM cities')
 
-color_pairs = [
-    ('navy', 'yellow'),
-    ('darkred', 'cyan'),
-    ('darkgreen', 'hotpink'),
-    ('purple', 'orange'),
-]
+while True:
+    row = cur.fetchone()
 
-w = gray.width
-h = gray.height
+    if row is None:
+        break
 
-poster = Image.new('RGB', (w * 2, h * 2))
+    print(row[0], row[1], row[2])
 
-for i, (dark, light) in enumerate(color_pairs):
-
-    tile = ImageOps.colorize(gray, black=dark, white=light)
-
-    col = i % 2
-    row = i // 2
-
-    poster.paste(tile, (col * w, row * h))
-
-poster.save('popart.jpg')
+con.close()
 ```
 
-- `ImageOps.autocontrast` stretches the brightness so that the darkest
-  part becomes black and the brightest becomes white. This makes the
-  colors stronger.
-- `ImageOps.colorize` paints a grayscale image with two colors: dark
-  areas get the first color, light areas the second.
-- `paste(tile, (x, y))` copies one image into another, with its top-left
-  corner at `(x, y)`.
-- `col = i % 2` and `row = i // 2` turn the numbers 0, 1, 2, 3 into grid
-  positions: (0,0), (1,0), (0,1), (1,1).
+`fetchone` returns the next row. When there are no more rows, it returns  
+`None`, and we leave the loop with `break`.
 
-**Try it:** Make a 3 × 3 poster with nine color pairs.
+> **Note:** We compare with `is None`, not `== None`. This is the correct  
+> Python style for checking `None`.
 
+### A shorter way
 
-## Step 18: ASCII art
-
-Before computers could show pictures, people drew them with letters and
-symbols. We can turn any photo into such **ASCII art**.
-
-The idea: we make the photo small and grayscale. Then we replace each pixel
-with a character. Dark pixels get "heavy" characters like `@`, light pixels
-get "light" characters like `.` or a space.
+A cursor can be used directly in a `for` loop. It gives us the rows one by  
+one, just like the `while` loop above, but with less code:
 
 ```python
-from PIL import Image
+cur.execute('SELECT * FROM cities')
 
-chars = '@%#*+=-:. '
-
-img = Image.open('data/photo.jpg').convert('L')
-
-width = 80
-height = round(img.height * width / img.width * 0.5)
-
-img = img.resize((width, height))
-
-lines = []
-
-for y in range(height):
-
-    line = ''
-
-    for x in range(width):
-        brightness = img.getpixel((x, y))
-        index = brightness * (len(chars) - 1) // 255
-        line += chars[index]
-
-    lines.append(line)
-
-art = '\n'.join(lines)
-print(art)
-
-with open('ascii_art.txt', 'w') as f:
-    f.write(art)
+for row in cur:
+    print(row[0], row[1], row[2])
 ```
 
-- `chars` goes from darkest (`@`) to lightest (space).
-- `brightness` is a number from 0 to 255. The calculation of `index`
-  turns it into a position in `chars`, from 0 to 9.
-- Why `* 0.5` in the height? A character on the screen is about twice as
-  tall as it is wide. Without this, the picture would look stretched.
+### Reading in small groups: `fetchmany`
 
-Make your terminal window wide enough, and you will see your photo made of
-characters.
-
-**Try it:** Reverse the string `chars` with `chars[::-1]`. When does that
-look better: in a terminal with a dark background or a light one?
-
-
-## Step 19: Find the main colors of a photo
-
-Which colors does a photo mostly consist of? Pillow can reduce a photo to a
-few colors with `quantize`. We then count the pixels of each color and draw
-a color palette.
+There is also `fetchmany(size)`, which returns up to `size` rows at a time.  
+It returns an empty list when there is nothing left.
 
 ```python
-from PIL import Image, ImageDraw
+cur.execute('SELECT name FROM cities')
 
-img = Image.open('data/photo.jpg')
-img.thumbnail((200, 200))
-
-reduced = img.quantize(colors=6).convert('RGB')
-
-colors = reduced.getcolors()
-colors.sort(reverse=True)
-
-for count, rgb in colors:
-    hex_code = '#{:02x}{:02x}{:02x}'.format(*rgb)
-    print(f'{hex_code}  {count:6} pixels')
-
-palette = Image.new('RGB', (600, 120))
-draw = ImageDraw.Draw(palette)
-
-for i, (count, rgb) in enumerate(colors):
-    draw.rectangle((i * 100, 0, i * 100 + 100, 120), fill=rgb)
-
-palette.save('palette.png')
+print(cur.fetchmany(3))   # first three rows
+print(cur.fetchmany(3))   # next three rows
 ```
 
-```
-$ python palette.py
-#124945    7728 pixels
-#052620    5756 pixels
-#012b28    5745 pixels
-#dda66c    4671 pixels
-#786c47    1838 pixels
-#2f291c     862 pixels
-```
 
-- `quantize(colors=6)` finds the 6 colors that best represent the photo,
-  and paints every pixel with the closest one.
-- `getcolors()` returns a list of `(count, color)` tuples.
-- Sorting tuples sorts them by their first item, the count. With
-  `reverse=True`, the most common color is first.
-- `'{:02x}'` writes a number as two hexadecimal digits. This gives the
-  color codes used in web design, like `#124945`.
+## Step 8: Access columns by name
 
-**Try it:** Save `reduced` as an image too and look at it. It is like a
-poster printed with only six inks.
-
-
-## Step 20: Art from math — the Mandelbrot set
-
-Our last example does not use a photo at all. Every pixel's color comes
-from a calculation. The result is one of the most famous pictures in
-mathematics: the **Mandelbrot set**.
-
-You do not need to understand the mathematics. The idea is:
-
-- each pixel stands for a point in a plane
-- for each point we repeat a simple calculation many times
-- for some points the numbers stay small forever; we color these black
-- for other points the numbers quickly grow huge; we color them by how
-  fast this happened
+`row[1]` is not very readable. Which column is number 1? We can ask SQLite  
+to return rows where columns can also be accessed **by name**.
 
 ```python
-from PIL import Image
+import sqlite3
 
-width = 600
-height = 400
-max_steps = 50
+con = sqlite3.connect('cities.db')
+con.row_factory = sqlite3.Row
 
-img = Image.new('RGB', (width, height))
+cur = con.cursor()
+cur.execute('SELECT * FROM cities')
 
-for py in range(height):
-    for px in range(width):
+rows = cur.fetchall()
 
-        # turn the pixel position into a point in the plane
-        x0 = -2.5 + px * 3.5 / width
-        y0 = -1.0 + py * 2.0 / height
+for row in rows:
+    print(f"{row['id']} {row['name']} {row['population']}")
 
-        x = 0.0
-        y = 0.0
-        steps = 0
-
-        while x * x + y * y <= 4 and steps < max_steps:
-            x, y = x * x - y * y + x0, 2 * x * y + y0
-            steps += 1
-
-        if steps == max_steps:
-            color = (0, 0, 0)
-        else:
-            color = (steps * 5 % 256, steps * 12 % 256, 150 + steps * 2)
-
-        img.putpixel((px, py), color)
-
-img.save('mandelbrot.png')
-print('Done')
+con.close()
 ```
 
-The program can take a few seconds, because the inner `while` loop runs
-millions of times in total.
+The key line is:
 
-The strange, endlessly detailed shape at the border of the black area is
-called a **fractal**. If you zoom in, you keep finding new details forever.
+```python
+con.row_factory = sqlite3.Row
+```
 
-**Try it:** Change the colors in the `else` branch. Then try
-`max_steps = 200`. What happens to the picture and to the running time?
+It must come **before** we create the cursor. Now every row is a  
+`sqlite3.Row` object. It works like a tuple (`row[1]` still works), but we  
+can also write `row['name']`. You can see the column names with  
+`row.keys()`.
+
+> **Note:** A `sqlite3.Row` is not a real dictionary. If you need one,  
+> convert it with `dict(row)`.
+
+
+## Step 9: Put your own values into SQL safely
+
+Very often the values in our SQL come from the user or from a variable.  
+It is tempting to build the SQL string with an f-string. **Do not do it.**  
+Let us see why.
+
+```python
+import sqlite3
+
+con = sqlite3.connect('cities.db')
+cur = con.cursor()
+
+name = input('City name: ')
+
+# WRONG - never build SQL from user input like this
+sql = f"SELECT * FROM cities WHERE name = '{name}'"
+print(sql)
+
+cur.execute(sql)
+print(cur.fetchall())
+
+con.close()
+```
+
+Run it and type `Prague`. You get one row. Now run it again and type this  
+exactly:
+
+```
+x' OR '1'='1
+```
+
+The program prints:
+
+```
+SELECT * FROM cities WHERE name = 'x' OR '1'='1'
+```
+
+and returns **every row** in the table. The text the user typed changed the  
+meaning of our SQL command. This is called **SQL injection**, and it is one  
+of the most common security problems in real programs. A malicious user could  
+also read or destroy data this way.
+
+### The right way: placeholders
+
+Instead, we put a `?` in the SQL and pass the values separately as a tuple.  
+The `sqlite3` module then inserts them safely: a value is always treated as  
+data, never as part of the SQL command.
+
+```python
+import sqlite3
+
+name = 'Bratislava'
+population = 432001
+
+con = sqlite3.connect('cities.db')
+
+with con:
+    cur = con.cursor()
+    cur.execute('UPDATE cities SET population = ? WHERE name = ?', (population, name))
+    print(f'Number of rows updated: {cur.rowcount}')
+
+con.close()
+```
+
+- The first `?` gets the first item of the tuple (`population`),  
+  the second `?` gets the second item (`name`).  
+- `UPDATE` changes data, so we use `with con:` to commit.  
+- `cur.rowcount` tells us how many rows were changed.
+
+```
+$ python update.py
+Number of rows updated: 1
+```
+
+> **Watch out:** Even if there is only one value, you must pass a tuple.  
+> A tuple with one item needs a trailing comma: `(name,)`.  
+>  
+> ```python  
+> cur.execute('SELECT * FROM cities WHERE name = ?', (name,))  
+> ```
+
+**Try it:** Fix the "WRONG" program above so that it uses a `?` placeholder.  
+Type `x' OR '1'='1` again. Now you should get an empty list.
+
+
+## Step 10: Named placeholders
+
+With many values, it is easy to mix up the order of the `?` signs.  
+**Named placeholders** solve this. We write `:name` in the SQL and pass a  
+dictionary.
+
+```python
+import sqlite3
+
+uid = 2
+
+con = sqlite3.connect('cities.db')
+cur = con.cursor()
+
+cur.execute('SELECT name, population FROM cities WHERE id = :id', {'id': uid})
+row = cur.fetchone()
+
+print(row[0], row[1])
+
+con.close()
+```
+
+The placeholder `:id` takes its value from the dictionary key `'id'`.
+
+```
+$ python named.py
+Budapest 1759000
+```
+
+**Try it:** Change `uid` to `99`. There is no such row. What does `fetchone`  
+return now, and why does the `print` line fail? Add an `if` that prints  
+`City not found` instead.
+
+
+## Step 11: List all tables in a database
+
+SQLite keeps information about its own tables in a special table called  
+`sqlite_master`. We can query it like any other table.
+
+```python
+import sqlite3
+
+con = sqlite3.connect('cities.db')
+cur = con.cursor()
+
+cur.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+
+for row in cur:
+    print(row[0])
+
+con.close()
+```
+
+```
+$ python list_tables.py
+cities
+```
+
+This is useful when you open a database file and do not know what is inside.
 
 
 ## Common mistakes
 
 | Problem | Cause | Fix |
 |---------|-------|-----|
-| `ModuleNotFoundError: No module named 'PIL'` | Pillow not installed | `pip install pillow` |
-| `FileNotFoundError: ... 'data/photo.jpg'` | The program runs from another folder | Run it from the course folder, or use the full path |
-| `OSError: cannot write mode RGBA as JPEG` | JPEG has no transparency | Save as PNG, or use `img.convert('RGB')` first |
-| `AttributeError: 'NoneType' object has no attribute 'save'` | `small = img.thumbnail(...)` | `thumbnail` returns `None`; call it, then use `img` |
-| The photo looks squashed | `resize` ignored the aspect ratio | Compute the height, or use `thumbnail` |
-| The corners are cut off after rotating | `rotate` keeps the original size | Use `expand=True` |
-| A phone photo is lying on its side | Phones store the rotation separately (EXIF) | `from PIL import ImageOps` and `img = ImageOps.exif_transpose(img)` |
-| The program with a pixel loop runs forever | Too many pixels | Make the image smaller with `thumbnail` first |
+| My inserted rows are gone | No `commit()` | Call `con.commit()` or use `with con:` |
+| `table cities already exists` | Running `CREATE TABLE` twice | Use `CREATE TABLE IF NOT EXISTS` (or `DROP TABLE IF EXISTS` while learning) |
+| `no such table: cities` | Wrong file name, or the table was never created | Check the name in `connect()`; run Step 4 |
+| `Incorrect number of bindings supplied` | Passing `name` instead of `(name,)` | Always pass a tuple, even for one value |
+| `TypeError: 'NoneType' object is not subscriptable` | `fetchone()` found no row | Check `if row is None:` before using it |
+| `database is locked` | Another program has the file open | Close other programs (e.g. a DB browser) |
+
+Remember also that `with con:` commits, but **does not close** the connection.
 
 
 ## Summary
 
-- An image is a grid of pixels. `(0, 0)` is the **top-left** corner.
-- A color is usually an RGB tuple of three numbers from 0 to 255.
-- `Image.new`, `Image.open`, and `save` create, load, and store images.
-- Most methods (`resize`, `crop`, `rotate`, `convert`, `filter`) return a
-  **new** image. `thumbnail` changes the image itself.
-- A box `(left, top, right, bottom)` describes a rectangle.
-- `ImageFilter`, `ImageEnhance`, and `ImageOps` contain ready-made effects.
-- `getpixel` and `putpixel` let you write your own effects, but loops over
-  pixels are slow, so work on small images.
-- `ImageDraw` draws shapes and text.
-- With `pathlib` and a loop, you can process a whole folder of images.
+- SQLite stores a whole database in one file. No server is needed.  
+- `sqlite3.connect('file.db')` opens (or creates) a database.  
+- A cursor runs SQL with `execute`, `executemany`, and `executescript`.  
+- Read results with `fetchone`, `fetchall`, `fetchmany`, or a `for` loop.  
+- Changes are saved only after `commit()`. `with con:` commits for you  
+  or rolls back on error.  
+- Always close the connection with `con.close()`.  
+- **Never** build SQL with f-strings from outside data. Use `?` or `:name`  
+  placeholders.
 
 
 ## Exercises
 
-1. **Your own flag.** Draw the flag of a country of your choice with
-   `ImageDraw`. Choose one with at least three shapes.
-2. **Frame.** Write a function `add_frame(img, size, color)` that returns a
-   new image with a colored border around the photo.
-   Hint: create a bigger image with `Image.new` and `paste` the photo
-   into the middle. (Bonus: look up `ImageOps.expand`.)
-3. **Before and after.** Put the original photo and its grayscale version
-   side by side in one image.
-4. **Photo booth.** Make a strip of four photos placed vertically, each
-   with a different filter from Step 9, and the filter name written under
-   each one.
-5. **Batch watermark.** Combine Steps 15 and 16: add a watermark to every
-   photo in a folder and save the results to a new folder.
-6. **Darkest and brightest.** Using a pixel loop on a small grayscale
-   version of the photo, find the darkest and brightest pixel and print
-   their positions. Then draw a red circle around each of them on the
-   original photo.
+1. Create a database `library.db` with a table `books` that has the columns  
+   `id`, `title`, `author`, and `year`. Insert at least five books using  
+   `executemany`.  
+2. Print all books, one per line, in the form `Title (Year) by Author`.  
+   Use `sqlite3.Row` and column names.  
+3. Print only the books written after the year 2000, sorted by year.  
+4. Ask the user for an author name with `input()` and print all books by  
+   that author. Use a placeholder.  
+5. Ask the user for a book `id` and a new year, and update that book.  
+   Print how many rows were updated. What happens if the `id` does not exist?
