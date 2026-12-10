@@ -153,6 +153,17 @@ print(random_vals)
 print(min(random_vals), max(random_vals))
 print(sorted(random_vals))
 
+# -------------------------
+
+# select negative values that are even
+# select positive values that are odd
+vals = [1, -2, -3, 4, -5, 6, -7, 8, -9, 10, -4, -6]
+
+vals_2 = [val for val in vals if val < 0 and val % 2 == 0]
+print(vals_2)
+
+vals_3 = [val for val in vals if val > 0 and val % 2 != 0]
+print(vals_3)
 ```
 
 
