@@ -1,5 +1,226 @@
 # Examples
 
+## Image viewer
+
+```python
+"""Jednoduchý prehliadač obrázkov v tkinter (s knižnicou Pillow).
+
+Ovládanie:
+    Ctrl+O        otvoriť obrázok
+    ← / →         predchádzajúci / nasledujúci obrázok v priečinku
+    + / -         priblížiť / oddialiť
+    0             prispôsobiť oknu
+    R             otočiť o 90°
+    F11           celá obrazovka
+    Esc           ukončiť celú obrazovku / zavrieť
+"""
+
+import sys
+import tkinter as tk
+from pathlib import Path
+from tkinter import filedialog, messagebox
+
+from PIL import Image, ImageTk
+
+EXTENSIONS = {'.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp', '.tif', '.tiff', '.ico'}
+
+
+class ImageViewer:
+
+    def __init__(self, root):
+        self.root = root
+        self.root.title('Prehliadač obrázkov')
+        self.root.geometry('900x650+200+100')
+
+        self.files = []
+        self.index = -1
+        self.image = None      # pôvodný obrázok (PIL)
+        self.photo = None      # zobrazený obrázok (musí sa držať referencia)
+        self.zoom = None       # None = prispôsobiť oknu
+        self.fullscreen = False
+
+        self.create_widgets()
+        self.bind_keys()
+
+    def create_widgets(self):
+        toolbar = tk.Frame(self.root, bd=1, relief=tk.RAISED)
+        buttons = [
+            ('Otvoriť', self.open_file),
+            ('◀', self.prev_image),
+            ('▶', self.next_image),
+            ('＋', self.zoom_in),
+            ('－', self.zoom_out),
+            ('Prispôsobiť', self.fit),
+            ('Otočiť', self.rotate),
+        ]
+        for text, cmd in buttons:
+            tk.Button(toolbar, text=text, command=cmd, relief=tk.FLAT,
+                      padx=8).pack(side=tk.LEFT, padx=2, pady=2)
+        toolbar.pack(side=tk.TOP, fill=tk.X)
+
+        self.status = tk.Label(self.root, text='Otvorte obrázok (Ctrl+O)',
+                               anchor=tk.W, bd=1, relief=tk.SUNKEN, padx=5)
+        self.status.pack(side=tk.BOTTOM, fill=tk.X)
+
+        frame = tk.Frame(self.root)
+        frame.pack(fill=tk.BOTH, expand=True)
+
+        self.canvas = tk.Canvas(frame, bg='#2b2b2b', highlightthickness=0)
+        hbar = tk.Scrollbar(frame, orient=tk.HORIZONTAL, command=self.canvas.xview)
+        vbar = tk.Scrollbar(frame, orient=tk.VERTICAL, command=self.canvas.yview)
+        self.canvas.configure(xscrollcommand=hbar.set, yscrollcommand=vbar.set)
+
+        self.canvas.grid(row=0, column=0, sticky='nsew')
+        vbar.grid(row=0, column=1, sticky='ns')
+        hbar.grid(row=1, column=0, sticky='ew')
+        frame.rowconfigure(0, weight=1)
+        frame.columnconfigure(0, weight=1)
+
+        self.canvas.bind('<Configure>', lambda e: self.show())
+
+    def bind_keys(self):
+        r = self.root
+        r.bind('<Control-o>', lambda e: self.open_file())
+        r.bind('<Left>', lambda e: self.prev_image())
+        r.bind('<Right>', lambda e: self.next_image())
+        r.bind('<plus>', lambda e: self.zoom_in())
+        r.bind('<KP_Add>', lambda e: self.zoom_in())
+        r.bind('<minus>', lambda e: self.zoom_out())
+        r.bind('<KP_Subtract>', lambda e: self.zoom_out())
+        r.bind('0', lambda e: self.fit())
+        r.bind('r', lambda e: self.rotate())
+        r.bind('<F11>', lambda e: self.toggle_fullscreen())
+        r.bind('<Escape>', lambda e: self.escape())
+        self.canvas.bind('<Control-MouseWheel>',
+                         lambda e: self.zoom_in() if e.delta > 0 else self.zoom_out())
+
+    # --- načítanie súborov ---
+
+    def open_file(self):
+        types = ' '.join('*' + ext for ext in sorted(EXTENSIONS))
+        path = filedialog.askopenfilename(
+            title='Otvoriť obrázok',
+            filetypes=[('Obrázky', types), ('Všetky súbory', '*.*')])
+        if path:
+            self.load_path(Path(path))
+
+    def load_path(self, path):
+        folder = path.parent
+        self.files = sorted(
+            (p for p in folder.iterdir() if p.suffix.lower() in EXTENSIONS),
+            key=lambda p: p.name.lower())
+        self.index = self.files.index(path) if path in self.files else 0
+        self.load_current()
+
+    def load_current(self):
+        if not self.files:
+            return
+        path = self.files[self.index]
+        try:
+            img = Image.open(path)
+            img.load()
+        except Exception as ex:
+            messagebox.showerror('Chyba', f'Nepodarilo sa otvoriť {path.name}:\n{ex}')
+            return
+        self.image = img
+        self.zoom = None
+        self.root.title(f'{path.name} – Prehliadač obrázkov')
+        self.show()
+
+    # --- zobrazenie ---
+
+    def current_scale(self):
+        if self.zoom is not None:
+            return self.zoom
+        cw = max(self.canvas.winfo_width(), 1)
+        ch = max(self.canvas.winfo_height(), 1)
+        w, h = self.image.size
+        return min(cw / w, ch / h, 1.0)  # malé obrázky nezväčšujeme
+
+    def show(self):
+        if self.image is None:
+            return
+        scale = self.current_scale()
+        w, h = self.image.size
+        new_size = (max(1, int(w * scale)), max(1, int(h * scale)))
+        resample = Image.LANCZOS if scale < 1 else Image.NEAREST if scale >= 3 else Image.BILINEAR
+        shown = self.image.resize(new_size, resample)
+        self.photo = ImageTk.PhotoImage(shown)
+
+        cw, ch = self.canvas.winfo_width(), self.canvas.winfo_height()
+        self.canvas.delete('all')
+        x, y = max(cw, new_size[0]) // 2, max(ch, new_size[1]) // 2
+        self.canvas.create_image(x, y, image=self.photo, anchor=tk.CENTER)
+        self.canvas.configure(scrollregion=(0, 0, max(cw, new_size[0]),
+                                            max(ch, new_size[1])))
+        self.update_status(scale)
+
+    def update_status(self, scale):
+        path = self.files[self.index]
+        w, h = self.image.size
+        size_kb = path.stat().st_size / 1024
+        self.status.config(
+            text=f'{self.index + 1}/{len(self.files)}   {path.name}   '
+                 f'{w}×{h} px   {size_kb:.1f} KB   {self.image.mode}   '
+                 f'{scale * 100:.0f} %')
+
+    # --- akcie ---
+
+    def next_image(self):
+        if self.files:
+            self.index = (self.index + 1) % len(self.files)
+            self.load_current()
+
+    def prev_image(self):
+        if self.files:
+            self.index = (self.index - 1) % len(self.files)
+            self.load_current()
+
+    def zoom_in(self):
+        if self.image:
+            self.zoom = min(self.current_scale() * 1.25, 10.0)
+            self.show()
+
+    def zoom_out(self):
+        if self.image:
+            self.zoom = max(self.current_scale() / 1.25, 0.05)
+            self.show()
+
+    def fit(self):
+        if self.image:
+            self.zoom = None
+            self.show()
+
+    def rotate(self):
+        if self.image:
+            self.image = self.image.rotate(-90, expand=True)
+            self.show()
+
+    def toggle_fullscreen(self):
+        self.fullscreen = not self.fullscreen
+        self.root.attributes('-fullscreen', self.fullscreen)
+
+    def escape(self):
+        if self.fullscreen:
+            self.toggle_fullscreen()
+        else:
+            self.root.destroy()
+
+
+def main():
+    root = tk.Tk()
+    viewer = ImageViewer(root)
+    if len(sys.argv) > 1:
+        path = Path(sys.argv[1]).resolve()
+        root.after(100, lambda: viewer.load_path(path))
+    root.mainloop()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+
 ## Unix words
 
 ```python
