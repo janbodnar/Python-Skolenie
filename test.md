@@ -164,6 +164,17 @@ print(vals_2)
 
 vals_3 = [val for val in vals if val > 0 and val % 2 != 0]
 print(vals_3)
+
+# -------------------------
+
+# select values greater than 10 and smaller than 50
+# count how many values are even
+vals2 = [3, 12, 7, 45, 18, 60, 9, 22, 51, 33, 4, 27]
+
+vals4 = [val for val in vals2 if 10 < val < 50]
+print(vals4)
+
+print(len([val for val in vals2 if val % 2 == 0]))
 ```
 
 
