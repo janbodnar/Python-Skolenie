@@ -239,6 +239,19 @@ with open(filename, 'w') as fd:
         row = f'{name},{age}\n'
 
         fd.write(row)
+
+# --------------------------------
+
+# pridaj tieto slova na koniec suboru words.txt
+# vypis pocet riadkov v subore
+words11 = ['river', 'stone']
+
+filename = 'words.txt'
+
+with open(filename, 'a') as fd:
+    for word in words11:
+        fd.write(f'{word}\n')
+
 ```
 
 
