@@ -1,6 +1,17 @@
 # Examples
 
 
+## test CSV priklad
+
+```
+id,first_name,last_name,occupation
+1,John,Doe,gardener
+2,Lucia,Smith,teacher
+3,Tomas,Novak,programmer
+4,Jana,Martincekova,teacher
+```
+
+
 ## Different delimiter
 
 ```python
