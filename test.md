@@ -175,6 +175,13 @@ vals4 = [val for val in vals2 if 10 < val < 50]
 print(vals4)
 
 print(len([val for val in vals2 if val % 2 == 0]))
+
+# -------------------------
+
+# create a new list of cleaned words
+words2 = [' sky', 'time ', ' glow', 'small\n\n', '\tarchon', ' car\r', 'cup']
+
+print([word.strip() for word in words2])
 ```
 
 
