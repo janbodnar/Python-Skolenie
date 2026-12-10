@@ -110,6 +110,23 @@ flat_data =  [e for nested in data3 for e in nested]
 print(flat_data)
 print(max(flat_data))
 
+# -------------------------
+
+
+# print randomly three words from the list
+# sort words in ascending and descending orders
+words1 = ['sky', 'blue', 'war', 'warm', 'north', 'car', 'sly', 'water', 'atom', 'yard']
+
+import random
+
+print(random.sample(words1, 3))
+
+words1.sort()
+print(words1)
+
+words1.sort(reverse=True)
+print(words1)
+
 ```
 
 
