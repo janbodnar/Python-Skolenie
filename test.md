@@ -141,6 +141,18 @@ random.shuffle(words5)
 
 print(words5)
 
+# -------------------------
+
+# generate n random integers between 1 and 100
+# print them together with their minimum, maximum and sorted order
+n = 10
+import random
+
+random_vals = [random.randint(1, 100) for _ in range(10)]
+print(random_vals)
+print(min(random_vals), max(random_vals))
+print(sorted(random_vals))
+
 ```
 
 
