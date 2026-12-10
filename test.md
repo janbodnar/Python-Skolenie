@@ -1,5 +1,26 @@
 # Examples
 
+
+## Different delimiter
+
+```python
+import csv
+
+with open('items.csv', newline='', encoding='utf-8') as f:
+
+    words = []
+
+    reader = csv.reader(f, delimiter='|')
+
+    for row in reader:
+        words.extend(row)
+
+
+    print(words)
+```
+
+
+
 ## Read CSV numbers
 
 ```python
