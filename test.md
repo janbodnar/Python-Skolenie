@@ -127,6 +127,20 @@ print(words1)
 words1.sort(reverse=True)
 print(words1)
 
+
+# -------------------------
+
+# print one random word from the list
+# shuffle the list and print it
+words5 = ['forest', 'sun', 'ice', 'mountain', 'river', 'owl', 'cloud', 'stone']
+
+import random
+
+print(random.choice(words5))
+random.shuffle(words5)
+
+print(words5)
+
 ```
 
 
