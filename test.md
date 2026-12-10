@@ -182,6 +182,19 @@ print(len([val for val in vals2 if val % 2 == 0]))
 words2 = [' sky', 'time ', ' glow', 'small\n\n', '\tarchon', ' car\r', 'cup']
 
 print([word.strip() for word in words2])
+
+# -------------------------
+
+# replace
+# split the sentence into words without punctuation
+# print the number of words
+sentence = 'Hello, world! Python is great; learning it is fun.'
+import string
+
+print(sentence.split())
+
+words = [part.strip(string.punctuation) for part in sentence.split()]
+print(words)
 ```
 
 
