@@ -77,7 +77,16 @@ print(nums)
 
 # -------------------------
 
+# using slicing, print the last three values
+# using slicing, print every second value
+# using slicing, remove 35 and 45 from the list
+nums2 = [5, 15, 25, 35, 45, 55, 65, 75, 85, 95]
 
+print(nums2[-3:])
+print(nums2[::2])
+
+nums2[3:5] = []
+print(nums2)
 ```
 
 
