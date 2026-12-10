@@ -207,6 +207,24 @@ print([word for word in words3 if word.startswith('w')])
 print([word for word in words3 if word.startswith('s') and len(word) == 3])
 print([word.upper() for word in words3])
 
+# --------------------------------
+
+
+# zapis tieto slova do suboru words.txt do jedneho stlpca
+# nacitaj tieto slova zo suboru spat do zoznamu
+words4 = ['small', 'rock', 'nice', 'raw', 'atom', 'car', 'cup', 'cloud', 'water']
+
+filename = 'words.txt'
+
+with open(filename, 'w') as fd:
+    for word in words4:
+        fd.write(f'{word}\n')
+
+with open(filename, 'r') as fd:
+    for line in fd:
+        print(line.strip())
+
+
 ```
 
 
