@@ -11,6 +11,8 @@ id,first_name,last_name,occupation
 4,Jana,Martincekova,teacher
 ```
 
+### Reader
+
 ```python
 import csv
 from dataclasses import dataclass
@@ -37,6 +39,49 @@ with open(filename, 'r') as f:
         first_name = row[1]
         last_name = row[2]
         occupation = row[3]
+
+        u = User(_id, first_name, last_name, occupation)
+
+        users.append(u)
+
+
+for user in users:
+    print(user)
+
+print('-------------------------')
+
+teachers = [user for user in users if user.occupation == 'teacher']
+print(teachers)
+```
+
+
+## DictReader
+
+```python
+import csv
+from dataclasses import dataclass
+
+@dataclass
+class User:
+    _id: int
+    first_name: str
+    last_name: str
+    occupation: str
+
+
+filename = 'users.csv'
+
+users = []
+
+with open(filename, 'r') as f:
+
+    reader = csv.DictReader(f)
+
+    for row in reader:
+        _id = int(row['id'])
+        first_name = row['first_name']
+        last_name = row['last_name']
+        occupation = row['occupation']
 
         u = User(_id, first_name, last_name, occupation)
 
