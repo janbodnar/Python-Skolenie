@@ -1,5 +1,33 @@
 # Examples
 
+## Read CSV numbers
+
+```python
+import csv
+
+with open('numbers.csv', newline='') as f:
+
+    values = []
+
+    reader = csv.reader(f)
+
+    for row in reader:
+        # print(row)
+
+        for val in row:
+            values.append(int(val))
+
+
+    print(values)
+    print(sum(values), max(values), min(values))
+```
+
+
+
+
+
+
+
 ## Opakovanie
 
 ```python
