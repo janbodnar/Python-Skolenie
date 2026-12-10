@@ -11,6 +11,48 @@ id,first_name,last_name,occupation
 4,Jana,Martincekova,teacher
 ```
 
+```python
+import csv
+from dataclasses import dataclass
+
+@dataclass
+class User:
+    _id: int
+    first_name: str
+    last_name: str
+    occupation: str
+
+
+filename = 'users.csv'
+
+users = []
+
+with open(filename, 'r') as f:
+
+    reader = csv.reader(f)
+    next(reader)
+
+    for row in reader:
+        _id = int(row[0])
+        first_name = row[1]
+        last_name = row[2]
+        occupation = row[3]
+
+        u = User(_id, first_name, last_name, occupation)
+
+        users.append(u)
+
+
+for user in users:
+    print(user)
+
+print('-------------------------')
+
+teachers = [user for user in users if user.occupation == 'teacher']
+print(teachers)
+```
+
+
 
 ## Different delimiter
 
