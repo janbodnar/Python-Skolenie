@@ -224,7 +224,21 @@ with open(filename, 'r') as fd:
     for line in fd:
         print(line.strip())
 
+# --------------------------------
 
+# zapis udaje do suboru users.csv v tvare meno,vek
+users = [('John', 34), ('Lucia', 27), ('Tomas', 45), ('Jana', 22)]
+
+filename = 'users.csv'
+
+with open(filename, 'w') as fd:
+
+    fd.write('name,age\n')
+
+    for name, age in users:
+        row = f'{name},{age}\n'
+
+        fd.write(row)
 ```
 
 
