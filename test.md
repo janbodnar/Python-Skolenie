@@ -87,6 +87,19 @@ print(nums2[::2])
 
 nums2[3:5] = []
 print(nums2)
+
+# -------------------------
+
+# sum the numbers in the list and print the result
+data = ((1, 2, 3), (4, 5, 6), (7, 8, 9))
+
+total = 0
+
+for nested in data:
+    total += sum(nested)
+
+print(total)
+
 ```
 
 
