@@ -1,5 +1,31 @@
 # Examples
 
+## Unix words
+
+```python
+import requests
+
+url = 'https://raw.githubusercontent.com/janbodnar/Python-Skolenie/refs/heads/master/data/unix-words.txt'
+
+response = requests.get(url, timeout=10)
+response.raise_for_status()
+
+print(type(response.content))
+
+content = response.text
+
+all_words = content.splitlines()
+
+words_q = [word for word in all_words if word.startswith(('q', 'Q'))]
+words_x = [word for word in all_words if word.startswith(('x', 'X'))]
+
+
+print('q words', len(words_q), words_q[50:80])
+print('x words', len(words_x), words_x[20:50])
+```
+
+
+
 
 ## test CSV priklad
 
