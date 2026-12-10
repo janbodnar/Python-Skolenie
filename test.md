@@ -1,5 +1,73 @@
 # Examples
 
+## Opakovanie
+
+```python
+# using slicing, print 60, 70, 80
+# using slicing, replace 10, 20, 30 with 1, 2, 3
+nums = [10, 20, 30, 40, 50, 60, 70, 80, 90]
+
+# using slicing, print the last three values
+# using slicing, print every second value
+# using slicing, remove 35 and 45 from the list
+nums2 = [5, 15, 25, 35, 45, 55, 65, 75, 85, 95]
+
+# sum the numbers in the list and print the result
+data = ((1, 2, 3), (4, 5, 6), (7, 8, 9))
+
+# find the largest number in the whole structure
+# create a flat list of all numbers
+data3 = [[3, 17, 8], [22, 5], [9, 14, 1, 6]]
+
+# print randomly three words from the list
+# sort words in ascending and descending orders
+words1 = ['sky', 'blue', 'war', 'warm', 'north', 'car', 'sly', 'water', 'atom', 'yard']
+
+# print one random word from the list
+# shuffle the list and print it
+words5 = ['forest', 'sun', 'ice', 'mountain', 'river', 'owl', 'cloud', 'stone']
+
+# generate n random integers between 1 and 100
+# print them together with their minimum, maximum and sorted order
+n = 10
+
+# select negative values that are even
+# select positive values that are odd
+vals = [1, -2, -3, 4, -5, 6, -7, 8, -9, 10, -4, -6]
+
+# select values divisible by 3
+# select values greater than 10 and smaller than 50
+# count how many values are even
+vals2 = [3, 12, 7, 45, 18, 60, 9, 22, 51, 33, 4, 27]
+
+# create a new list of cleaned words
+words2 = [' sky', 'time ', ' glow', 'small\n\n', '\tarchon', ' car\r', 'cup']
+
+# split the sentence into words without punctuation
+# print the number of words
+sentence = 'Hello, world! Python is great; learning it is fun.'
+
+# filter words starting with 'w'
+# filter words having 3 chars and starting with 's'
+# transform words into uppercase and print them
+words3 = ['sky', 'blue', 'war', 'warm', 'north', 'car', 'sly', 'water', 'atom', 'yard']
+
+# zapis tieto slova do suboru words.txt do jedneho stlpca
+# nacitaj tieto slova zo suboru spat do zoznamu
+words4 = ['small', 'rock', 'nice', 'raw', 'atom', 'car', 'cup', 'cloud', 'water']
+
+# zapis udaje do suboru users.csv v tvare meno,vek
+users = [('John', 34), ('Lucia', 27), ('Tomas', 45), ('Jana', 22)]
+
+# pridaj tieto slova na koniec suboru words.txt
+# vypis pocet riadkov v subore
+words11 = ['river', 'stone']
+```
+
+
+
+
+
 ## sys arguments
 
 ```python
