@@ -195,6 +195,18 @@ print(sentence.split())
 
 words = [part.strip(string.punctuation) for part in sentence.split()]
 print(words)
+
+# -------------------------
+
+# filter words starting with 'w'
+# filter words having 3 chars and starting with 's'
+# transform words into uppercase and print them
+words3 = ['sky', 'blue', 'war', 'warm', 'north', 'car', 'sly', 'water', 'atom', 'yard']
+
+print([word for word in words3 if word.startswith('w')])
+print([word for word in words3 if word.startswith('s') and len(word) == 3])
+print([word.upper() for word in words3])
+
 ```
 
 
