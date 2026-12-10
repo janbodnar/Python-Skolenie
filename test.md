@@ -100,6 +100,16 @@ for nested in data:
 
 print(total)
 
+# -------------------------
+
+# find the largest number in the whole structure
+# create a flat list of all numbers
+data3 = [[3, 17, 8], [22, 5], [9, 14, 1, 6]]
+
+flat_data =  [e for nested in data3 for e in nested]
+print(flat_data)
+print(max(flat_data))
+
 ```
 
 
