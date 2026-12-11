@@ -49,6 +49,11 @@ filename = 'users.csv'
 # print min, max of prices
 import json
 from dataclasses import dataclass
+
+
+# using AI model/tool create a simple Python tkinter app that searches for specified
+# file type (txt, py, pdf etc) and then allows to create a ZIP from the found files
+
 ```
 
 
