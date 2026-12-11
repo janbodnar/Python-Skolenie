@@ -1,5 +1,44 @@
 # Examples
 
+## Opakovanie
+
+
+The `books.json` file:
+
+```json
+[
+    {"id": 1, "title": "The Hobbit", "author": "J. R. R. Tolkien", "year": 1937, "price": 12.99},
+    {"id": 2, "title": "1984", "author": "George Orwell", "year": 1949, "price": 9.50},
+    {"id": 3, "title": "Dune", "author": "Frank Herbert", "year": 1965, "price": 14.20},
+    {"id": 4, "title": "Brave New World", "author": "Aldous Huxley", "year": 1932, "price": 8.75},
+    {"id": 5, "title": "The Martian", "author": "Andy Weir", "year": 2011, "price": 11.30},
+    {"id": 6, "title": "Neuromancer", "author": "William Gibson", "year": 1984, "price": 10.90}
+]
+```
+
+
+```python
+
+# write these int numbers.csv
+import csv
+
+nums = [[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12], [13, 14, 15, 16, 17, 18]]
+
+
+
+# read users.csv into a list of User objects, use dataclasses
+import csv
+
+filename = 'users.csv'
+
+
+
+# read books.json into a list of Book objects, use dataclasses
+
+```
+
+
+
 ## Image viewer
 
 ```python
