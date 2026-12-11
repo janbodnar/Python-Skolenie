@@ -1,5 +1,25 @@
 # Examples
 
+```python
+from datetime import datetime
+
+dt = datetime(2026, 12, 9, 14, 5, 7)
+
+print(dt.strftime('%d.%m.%Y'))
+print(dt.strftime('%d.%m.%Y %H:%M'))
+print(dt.strftime('%A, %d %B %Y'))
+print(dt.strftime('%I:%M %p'))
+print(dt.strftime('Day %j of the year, week %W'))
+print()
+
+print(f'{dt:%d.%m.%Y}')
+print(f'{dt.day}. {dt.month}. {dt.year}')
+print(f'{dt:%d.%m.%Y %H:%M}')
+print(f'{dt:%A, %d %B %Y}')
+print(f'{dt:%I:%M %p}')
+print(f'{dt:Day %j of the year, week %W}')
+```
+
 
 ## File zipper
 
