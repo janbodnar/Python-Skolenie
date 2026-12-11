@@ -129,6 +129,50 @@ with open(filename, 'r') as fd:
     salaries = [user.salary for user in users]
     print(salaries)
     print(min(salaries), max(salaries))
+
+# ------------------------------------------
+
+
+
+# read books.json into a list of Book objects, use dataclasses
+# print min, max of prices
+import json
+from dataclasses import dataclass
+
+@dataclass
+class Book:
+    id: int
+    title: str
+    author: str
+    year: int
+    price: float
+
+books = []
+filename = 'books.json'
+
+with open(filename, 'r') as fd:
+
+    data = json.load(fd)
+    print(data)
+
+    for row in data:
+        # _id = row['id']
+        # title = row['title']
+        # author = row['author']
+        # year = row['year']
+        # price = row['price']
+
+        # book = Book(_id, title, author, year, price)
+
+        book = Book(**row)
+        books.append(book)
+
+    print(books)
+
+    prices = [book.price for book in books]
+    print(prices)
+    print(min(prices), max(prices))
+
 ```
 
 
