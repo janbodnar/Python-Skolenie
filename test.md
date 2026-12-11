@@ -75,6 +75,22 @@ print(resp.content) # for binary content
 print(resp.text)
 
 # ------------------------------------
+
+# write these int numbers.csv
+import csv
+
+filename = 'numbers.csv'
+
+nums = [[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12], [13, 14, 15, 16, 17, 18]]
+
+with open(filename, 'w', newline='') as fd:
+
+    writer = csv.writer(fd)
+
+    # for nested in nums:
+    #     writer.writerow(nested)
+
+    writer.writerows(nums)
 ```
 
 
