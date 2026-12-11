@@ -1,5 +1,176 @@
 # Examples
 
+
+## File zipper
+
+```python
+# using AI model/tool create a simple Python tkinter app that searches for specified
+# file type (txt, py, pdf etc) and then allows to create a ZIP from the found files
+
+import threading
+import zipfile
+from pathlib import Path
+import tkinter as tk
+from tkinter import ttk, filedialog, messagebox
+
+
+class FileZipperApp(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title("File Finder & Zipper")
+        self.geometry("760x500")
+        self.minsize(560, 360)
+
+        self.found_files: list[Path] = []
+        self.dir_var = tk.StringVar(value=str(Path.home()))
+        self.ext_var = tk.StringVar(value="txt")
+        self.recursive_var = tk.BooleanVar(value=True)
+        self.status_var = tk.StringVar(value="Ready")
+
+        self._build_ui()
+
+    def _build_ui(self):
+        top = ttk.Frame(self, padding=10)
+        top.pack(fill=tk.X)
+
+        ttk.Label(top, text="Folder:").grid(row=0, column=0, sticky=tk.W)
+        ttk.Entry(top, textvariable=self.dir_var).grid(row=0, column=1, sticky=tk.EW, padx=5)
+        ttk.Button(top, text="Browse…", command=self.browse_dir).grid(row=0, column=2)
+
+        ttk.Label(top, text="Extension(s):").grid(row=1, column=0, sticky=tk.W, pady=(8, 0))
+        ext_entry = ttk.Entry(top, textvariable=self.ext_var, width=20)
+        ext_entry.grid(row=1, column=1, sticky=tk.W, padx=5, pady=(8, 0))
+        ext_entry.bind("<Return>", lambda e: self.search())
+        ttk.Checkbutton(top, text="Include subfolders", variable=self.recursive_var).grid(
+            row=1, column=1, sticky=tk.E, pady=(8, 0))
+        self.search_btn = ttk.Button(top, text="Search", command=self.search)
+        self.search_btn.grid(row=1, column=2, pady=(8, 0))
+        ttk.Label(top, text="e.g. txt, py, pdf  (comma separated)", foreground="gray").grid(
+            row=2, column=1, sticky=tk.W, padx=5)
+
+        top.columnconfigure(1, weight=1)
+
+        # Results list
+        mid = ttk.Frame(self, padding=(10, 0))
+        mid.pack(fill=tk.BOTH, expand=True)
+        self.listbox = tk.Listbox(mid, selectmode=tk.EXTENDED)
+        sb = ttk.Scrollbar(mid, orient=tk.VERTICAL, command=self.listbox.yview)
+        self.listbox.configure(yscrollcommand=sb.set)
+        self.listbox.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        sb.pack(side=tk.RIGHT, fill=tk.Y)
+
+        # Bottom buttons
+        bottom = ttk.Frame(self, padding=10)
+        bottom.pack(fill=tk.X)
+        ttk.Button(bottom, text="Remove selected", command=self.remove_selected).pack(side=tk.LEFT)
+        ttk.Button(bottom, text="Clear", command=self.clear).pack(side=tk.LEFT, padx=5)
+        self.zip_btn = ttk.Button(bottom, text="Create ZIP…", command=self.create_zip)
+        self.zip_btn.pack(side=tk.RIGHT)
+
+        ttk.Label(self, textvariable=self.status_var, relief=tk.SUNKEN, anchor=tk.W,
+                  padding=(5, 2)).pack(fill=tk.X, side=tk.BOTTOM)
+
+    # --- actions ---------------------------------------------------------
+
+    def browse_dir(self):
+        d = filedialog.askdirectory(initialdir=self.dir_var.get() or None)
+        if d:
+            self.dir_var.set(d)
+
+    def _parse_exts(self):
+        exts = set()
+        for part in self.ext_var.get().replace(";", ",").replace(" ", ",").split(","):
+            part = part.strip().lower().lstrip("*").lstrip(".")
+            if part:
+                exts.add("." + part)
+        return exts
+
+    def search(self):
+        root = Path(self.dir_var.get())
+        if not root.is_dir():
+            messagebox.showerror("Error", "Please select a valid folder.")
+            return
+        exts = self._parse_exts()
+        if not exts:
+            messagebox.showerror("Error", "Please enter at least one file extension.")
+            return
+
+        self.search_btn.config(state=tk.DISABLED)
+        self.zip_btn.config(state=tk.DISABLED)
+        self.status_var.set("Searching…")
+        self.clear()
+        threading.Thread(target=self._search_worker, args=(root, exts, self.recursive_var.get()),
+                         daemon=True).start()
+
+    def _search_worker(self, root: Path, exts: set, recursive: bool):
+        results = []
+        iterator = root.rglob("*") if recursive else root.glob("*")
+        try:
+            for p in iterator:
+                try:
+                    if p.suffix.lower() in exts and p.is_file():
+                        results.append(p)
+                except OSError:
+                    continue
+        except OSError:
+            pass
+        self.after(0, self._search_done, sorted(results))
+
+    def _search_done(self, results):
+        self.found_files = results
+        for p in results:
+            self.listbox.insert(tk.END, str(p))
+        self.search_btn.config(state=tk.NORMAL)
+        self.zip_btn.config(state=tk.NORMAL)
+        self.status_var.set(f"Found {len(results)} file(s)")
+
+    def remove_selected(self):
+        for i in reversed(self.listbox.curselection()):
+            self.listbox.delete(i)
+            del self.found_files[i]
+        self.status_var.set(f"{len(self.found_files)} file(s) in list")
+
+    def clear(self):
+        self.listbox.delete(0, tk.END)
+        self.found_files = []
+        self.status_var.set("Ready")
+
+    def create_zip(self):
+        if not self.found_files:
+            messagebox.showinfo("Nothing to zip", "Search for files first.")
+            return
+        target = filedialog.asksaveasfilename(
+            defaultextension=".zip", filetypes=[("ZIP archive", "*.zip")],
+            initialfile="files.zip")
+        if not target:
+            return
+
+        base = Path(self.dir_var.get())
+        target_path = Path(target).resolve()
+        try:
+            with zipfile.ZipFile(target_path, "w", zipfile.ZIP_DEFLATED) as zf:
+                for p in self.found_files:
+                    if p.resolve() == target_path:
+                        continue  # don't zip the archive into itself
+                    try:
+                        arcname = p.relative_to(base)
+                    except ValueError:
+                        arcname = p.name
+                    zf.write(p, arcname)
+        except OSError as e:
+            messagebox.showerror("Error", f"Could not create ZIP:\n{e}")
+            return
+
+        self.status_var.set(f"Created {target_path} with {len(self.found_files)} file(s)")
+        messagebox.showinfo("Done", f"ZIP created:\n{target_path}")
+
+
+if __name__ == "__main__":
+    FileZipperApp().mainloop()
+```
+
+
+
 ## Opakovanie
 
 The `users.csv` file
