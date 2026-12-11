@@ -53,8 +53,30 @@ from dataclasses import dataclass
 
 # using AI model/tool create a simple Python tkinter app that searches for specified
 # file type (txt, py, pdf etc) and then allows to create a ZIP from the found files
-
 ```
+
+## Riesenia
+
+```python
+# with requests read example.com
+# print status code
+# print body content
+
+import requests
+
+url = 'https://example.com'
+
+resp = requests.get(url, timeout=15)
+
+print(resp.status_code)
+print(resp.ok)
+
+print(resp.content) # for binary content
+print(resp.text)
+
+# ------------------------------------
+```
+
 
 
 
