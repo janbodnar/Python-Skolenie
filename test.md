@@ -1,5 +1,64 @@
 # Examples
 
+
+```sql
+CREATE TABLE cars(id INTEGER PRIMARY KEY, name TEXT, price INTEGER);
+INSERT INTO cars(name, price) VALUES('Audi', 52642);
+INSERT INTO cars(name, price) VALUES('Mercedes', 57127);
+INSERT INTO cars(name, price) VALUES('Skoda', 9000);
+INSERT INTO cars(name, price) VALUES('Volvo', 29000);
+INSERT INTO cars(name, price) VALUES('Bentley', 350000);
+INSERT INTO cars(name, price) VALUES('Citroen', 21000);
+INSERT INTO cars(name, price) VALUES('Hummer', 41400);
+INSERT INTO cars(name, price) VALUES('Volkswagen', 21600);
+```
+
+
+```python
+import sqlite3
+
+con = None
+
+filename = 'cars.sql'
+
+with open(filename, 'r') as fd:
+    sql_script = fd.read()
+
+
+try:
+    con = sqlite3.connect(':memory:')
+    cur = con.cursor()
+
+    cur.executescript(sql_script)
+
+    con.commit()
+
+    cur.execute('SELECT * FROM cars WHERE id = 1')
+    print(f'First car: {cur.fetchone()}')
+
+except sqlite3.Error as e:
+    if con:
+        con.rollback()
+    print(f'Error executing script: {e}')
+
+finally:
+    if con:
+        con.close()
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ```python
 from datetime import datetime
 
