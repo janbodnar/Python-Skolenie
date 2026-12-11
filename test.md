@@ -91,6 +91,44 @@ with open(filename, 'w', newline='') as fd:
     #     writer.writerow(nested)
 
     writer.writerows(nums)
+
+# ------------------------------------
+
+import csv
+from dataclasses import dataclass
+
+@dataclass
+class User:
+    _id: int
+    first_name: str
+    last_name: str
+    occupation: str
+    salary: int
+
+
+filename = 'users.csv'
+users = []
+
+with open(filename, 'r') as fd:
+
+    reader = csv.reader(fd)
+    next(reader)
+
+    for row in reader:
+        _id = int(row[0])
+        first_name = row[1]
+        last_name = row[2]
+        occupation = row[3]
+        salary = int(row[4])
+
+        u = User(_id, first_name, last_name, occupation, salary)
+        users.append(u)
+
+
+    print(users)
+    salaries = [user.salary for user in users]
+    print(salaries)
+    print(min(salaries), max(salaries))
 ```
 
 
