@@ -2,6 +2,16 @@
 
 ## Opakovanie
 
+The `users.csv` file
+
+```csv
+id,first_name,last_name,occupation,salary
+1,John,Doe,gardener,2340
+2,Lucia,Smith,teacher,1200
+3,Tomas,Novak,programmer,3200
+4,Jana,Martincekova,teacher,1800
+```
+
 
 The `books.json` file:
 
@@ -16,25 +26,29 @@ The `books.json` file:
 ]
 ```
 
-
 ```python
+# with requests read example.com
+# print status code
+# print body content
+
+import requests
 
 # write these int numbers.csv
 import csv
 
 nums = [[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12], [13, 14, 15, 16, 17, 18]]
 
-
-
 # read users.csv into a list of User objects, use dataclasses
+# print min, max of salaries
 import csv
 
 filename = 'users.csv'
 
 
-
 # read books.json into a list of Book objects, use dataclasses
-
+# print min, max of prices
+import json
+from dataclasses import dataclass
 ```
 
 
